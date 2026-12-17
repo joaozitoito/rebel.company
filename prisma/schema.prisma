@@ -1,0 +1,172 @@
+// Modelo de dados da Rebel.co (HANDOFF seções 3 e 6).
+// Horários em timestamptz (UTC no banco); a casa funciona em America/Sao_Paulo.
+// Dinheiro em centavos (Int) pra não ter erro de arredondamento.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Funcao {
+  BARBEIRO
+  TATUADOR
+}
+
+enum StatusAgendamento {
+  PENDENTE // pedido do site esperando aprovação: já segura o horário
+  CONFIRMADO
+  CONCLUIDO
+  CANCELADO
+  RECUSADO
+  FALTOU
+}
+
+enum Origem {
+  SITE
+  WHATSAPP
+  LIGOU
+  PRESENCIAL
+}
+
+enum FormaPagamento {
+  PIX
+  DINHEIRO
+  DEBITO
+  CREDITO
+}
+
+enum StatusPedidoTattoo {
+  NOVO
+  EM_CONVERSA
+  ESPERANDO_SINAL
+  MARCADO
+}
+
+model Profissional {
+  id           String        @id @default(cuid())
+  nome         String        @unique
+  funcao       Funcao
+  whatsapp     String?
+  instagram    String?
+  diasTrabalho Int[] // 0 = domingo … 6 = sábado
+  ativo        Boolean       @default(true)
+  agendamentos Agendamento[]
+  bloqueios    Bloqueio[]
+}
+
+model Servico {
+  id            String        @id @default(cuid())
+  nome          String        @unique
+  duracaoMin    Int
+  precoCentavos Int
+  ativoSite     Boolean       @default(true)
+  agendamentos  Agendamento[]
+}
+
+model Plano {
+  id            String    @id @default(cuid())
+  nome          String    @unique
+  inclui        String
+  precoCentavos Int
+  ativo         Boolean   @default(true)
+  clientes      Cliente[]
+}
+
+model Cliente {
+  id             String        @id @default(cuid())
+  nome           String
+  whatsapp       String        @unique // só dígitos, com DDI: 5553981028496
+  aniversarioDia Int?
+  aniversarioMes Int?
+  observacao     String?
+  faltas         Int           @default(0) // "Não veio"; a partir de ConfigCasa.faltasParaCobrar o próximo é cobrado
+  planoId        String?
+  plano          Plano?        @relation(fields: [planoId], references: [id])
+  criadoEm       DateTime      @default(now())
+  agendamentos   Agendamento[]
+  pedidosTattoo  PedidoTattoo[]
+}
+
+// Regra "sem dois ativos sobrepostos" fica numa EXCLUDE constraint na migration
+// (Prisma não sabe expressar): prisma/migrations/0_init/migration.sql
+model Agendamento {
+  id             String            @id @default(cuid())
+  numero         Int               @unique @default(autoincrement()) // nº da comanda
+  clienteId      String
+  cliente        Cliente           @relation(fields: [clienteId], references: [id])
+  profissionalId String
+  profissional   Profissional      @relation(fields: [profissionalId], references: [id])
+  servicoId      String
+  servico        Servico           @relation(fields: [servicoId], references: [id])
+  inicio         DateTime          @db.Timestamptz(3)
+  fim            DateTime          @db.Timestamptz(3)
+  status         StatusAgendamento @default(PENDENTE)
+  origem         Origem            @default(SITE)
+  formaPagamento FormaPagamento?
+  valorCentavos  Int?
+  criadoEm       DateTime          @default(now())
+
+  @@index([profissionalId, inicio])
+}
+
+// profissionalId vazio = casa toda (feriado, folga geral)
+model Bloqueio {
+  id             String        @id @default(cuid())
+  profissionalId String?
+  profissional   Profissional? @relation(fields: [profissionalId], references: [id])
+  inicio         DateTime      @db.Timestamptz(3)
+  fim            DateTime      @db.Timestamptz(3)
+  motivo         String?
+
+  @@index([inicio])
+}
+
+model PedidoTattoo {
+  id             String             @id @default(cuid())
+  clienteId      String
+  cliente        Cliente            @relation(fields: [clienteId], references: [id])
+  ideia          String
+  fotoUrl        String?
+  localCorpo     String
+  tamanho        String
+  colorida       Boolean
+  primeiraTattoo Boolean
+  status         StatusPedidoTattoo @default(NOVO)
+  criadoEm       DateTime           @default(now())
+  sessoes        SessaoTattoo[]
+}
+
+model SessaoTattoo {
+  id        String       @id @default(cuid())
+  pedidoId  String
+  pedido    PedidoTattoo @relation(fields: [pedidoId], references: [id])
+  inicio    DateTime     @db.Timestamptz(3)
+  fim       DateTime     @db.Timestamptz(3)
+  sinalPago Boolean      @default(false)
+}
+
+// Linha única (id = 1).
+model ConfigCasa {
+  id                  Int    @id @default(1)
+  // dia da semana (0 = domingo) -> ["HH:MM", "HH:MM"]; dia ausente = fechado
+  horarios            Json
+  almocoInicio        String // "12:30"
+  almocoFim           String // "13:30"
+  intervaloSlotsMin   Int    @default(45) // grade de horários oferecidos no site
+  antecedenciaMinDias Int    @default(1)
+  janelaDias          Int    @default(30)
+  toleranciaMin       Int    @default(5)
+  faltasParaCobrar    Int    @default(2)
+  whatsappCasa        String
+}
+
+model Usuario {
+  id        String @id @default(cuid())
+  nome      String
+  email     String @unique
+  senhaHash String
+}

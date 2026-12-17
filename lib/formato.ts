@@ -1,0 +1,28 @@
+// Formatos de tela. Tudo no horário de Pelotas, igual no servidor e no navegador.
+const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const SEMANA_LONGA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+const horaFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+
+/** 5000 -> "R$ 50", 8990 -> "R$ 89,90" */
+export const reais = (centavos: number) =>
+  "R$ " + (centavos % 100 ? (centavos / 100).toFixed(2).replace(".", ",") : String(centavos / 100));
+
+/** ISO -> "15:00" */
+export const hora = (iso: string | Date) => horaFmt.format(new Date(iso));
+
+// "YYYY-MM-DD" -> partes
+const partes = (dia: string) => {
+  const d = new Date(`${dia}T12:00:00Z`);
+  return { semana: d.getUTCDay(), dia: d.getUTCDate(), mes: d.getUTCMonth() };
+};
+
+export const semana = (dia: string) => SEMANA[partes(dia).semana];
+export const semanaLonga = (dia: string) => SEMANA_LONGA[partes(dia).semana];
+export const numeroDia = (dia: string) => partes(dia).dia;
+export const nomeMes = (dia: string) => MESES[partes(dia).mes];
+/** "2026-11-24" -> "24/11" */
+export const ddmm = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
+/** "2026-11-24" -> "ter, 24/11" */
+export const diaCurto = (dia: string) => `${semana(dia)}, ${ddmm(dia)}`;

@@ -1,0 +1,44 @@
+.header {
+  position: relative;
+  z-index: 10; /* fundos e parallax sempre atrás do header */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  height: 86px;
+  padding: 9px 40px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--font-nav), serif;
+}
+
+.logo {
+  display: block;
+}
+
+.voltar {
+  display: inline-block;
+  padding: 12px 0; /* alvo de toque de 44px */
+  font-size: 18px;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.voltar:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .header {
+    height: 64px;
+    padding: 8px 16px;
+  }
+  .logo {
+    width: 140px;
+    height: auto;
+  }
+  .soDesktop {
+    display: none;
+  }
+}

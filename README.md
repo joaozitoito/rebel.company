@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rebel.co — site e painel
 
-## Getting Started
+Barbearia e tattoo em Pelotas – RS. Site de agendamento (`/`) e painel da casa (`/painel`) no mesmo projeto.
 
-First, run the development server:
+Next.js (App Router) + TypeScript + Prisma + PostgreSQL (Neon), deploy na Vercel.
+
+## Rodar
 
 ```bash
+npm install
+cp .env.example .env        # DATABASE_URL do Neon (ou de um Postgres local, ex.: npx prisma dev)
+npx prisma migrate deploy   # cria as tabelas e a regra de "sem horário sobreposto"
+npx prisma db seed          # equipe, serviços, planos, horário da casa e feriados
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Testes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `lib/horarios.test.ts`: horários livres (expediente, almoço, bloqueios, antecedência, janela de 30 dias).
+- `prisma/migration.test.ts`: roda a migration num Postgres em memória e testa as regras que vivem no banco.
 
-## Learn More
+## Onde está cada coisa
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `prisma/schema.prisma`: modelo de dados. A regra "um profissional não tem dois agendamentos ativos sobrepostos" é uma `EXCLUDE` constraint em `prisma/migrations/0_init/migration.sql`.
+- `lib/horarios.ts`: cálculo dos horários livres.
+- `app/agendar/`: fluxo de agendamento do cliente.
