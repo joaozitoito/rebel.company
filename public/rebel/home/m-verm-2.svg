@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="924.8" height="924.8" viewBox="0 0 924.8 924.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Parallax &#194;&#183; mancha" opacity="0.8" filter="url(#filter0_f_0_12)">
+<circle cx="462.4" cy="462.4" r="302.4" fill="#F6B98F"/>
+</g>
+<defs>
+<filter id="filter0_f_0_12" x="0" y="0" width="924.8" height="924.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="80" result="effect1_foregroundBlur_0_12"/>
+</filter>
+</defs>
+</svg>

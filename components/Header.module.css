@@ -5,8 +5,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 36px;
-  height: 86px;
-  padding: 9px 40px;
+  height: 64px;
+  padding: 8px 16px;
   background: var(--papel);
   border-bottom: 1px solid var(--linha);
   font-family: var(--font-nav), serif;
@@ -14,6 +14,8 @@
 
 .logo {
   display: block;
+  width: 140px;
+  height: auto;
 }
 
 .voltar {
@@ -29,16 +31,99 @@
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
-  .header {
-    height: 64px;
-    padding: 8px 16px;
+/* alvo de toque de 44px em volta do logo */
+.inicio {
+  padding: 11px 0;
+}
+
+/* ---------- Home ---------- */
+.nav {
+  display: none;
+  gap: 30px;
+  margin-left: auto;
+}
+.nav a {
+  padding: 13px 0; /* alvo de toque de 44px */
+  font-size: 16px;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.nav a:hover {
+  text-decoration: underline;
+}
+.agendar {
+  display: none;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 21px 11px;
+  background: var(--poste-vermelho);
+  color: var(--papel);
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+}
+.agendar:hover {
+  background: var(--muro);
+}
+.menuBotao {
+  display: block;
+  padding: 15px 14px 13px;
+  border: 1.5px solid var(--tinta);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.menu {
+  position: fixed;
+  inset: 64px 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: 8px 16px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: var(--papel);
+  color: var(--tinta);
+}
+.menu a {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linha);
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.soDesktop {
+  display: none;
+}
+
+@media (min-width: 901px) {
+
+  .nav {
+    display: flex;
   }
+
+  .agendar {
+    display: flex;
+  }
+
+  .menuBotao {
+    display: none;
+  }
+
+  .header {
+    height: 86px;
+    padding: 9px 40px;
+  }
+
   .logo {
-    width: 140px;
+    width: 184px;
     height: auto;
   }
+
   .soDesktop {
-    display: none;
+    display: inline;
   }
 }

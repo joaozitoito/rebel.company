@@ -23,7 +23,7 @@ beforeAll(async () => {
     INSERT INTO "Cliente" (id, nome, whatsapp) VALUES ('c1', 'Fulano', '5553999999999');
     INSERT INTO "Servico" (id, nome, "duracaoMin", "precoCentavos") VALUES ('s1', 'Corte', 45, 5000);
   `);
-});
+}, 60_000); // subir o Postgres em memória passa de 10s com a máquina ocupada
 
 describe("restrição de sobreposição no banco", () => {
   it("pendente segura o horário: o segundo pedido no mesmo slot é recusado (23P01)", async () => {

@@ -1,0 +1,34 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="368" height="210" viewBox="0 0 368 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Papel rasgado" filter="url(#filter0_dn_0_14)">
+<g clip-path="url(#clip0_0_14)">
+<path id="Vector" d="M14 8L24 12.2L34 13.8L44 9.5L54 12L64 12.8L74 13.8L84 9.3L94 9.6L104 12.2H114L124 13.8L134 11.2L144 10.3L154 12.7L164 9.6L174 9.4L184 13.9L194 12.2L204 10.9L214 8.1L224 9.3L234 12.8L244 9L254 10.8L264 13.5L274 12.1L284 8.3L294 13L304 8.3L314 11.7L324 12.8L334 10L344 8.2L354 10.9L351.5 18L352.8 38L353.8 58L350.9 78L352.6 98L352.7 118L351.2 138V158L351.6 178L354 185.5L344 188.6L334 188.7L324 187.9L314 186.2L304 187.5L294 187.9L284 186L274 188.8L264 184.5L254 186.2L244 189.1L234 185.3L224 190L214 187.2L204 185.8L194 184.7L184 189.6L174 186.6L164 186.9L154 188.2L144 185.6L134 185.2L124 186.9L114 187.8H104L94 186.5L84 185.3L74 188.9L64 189.7L54 188.3L44 184.1L34 187L24 187.8L14 185.7L16.9 190L14.5 170L17.3 150L14.1 130L15.6 110L15 90L17.4 70L15.8 50L14.5 30L17.4 10L14 8Z" fill="#F4ECDF"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_dn_0_14" x="0" y="0" width="368" height="210" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="6"/>
+<feGaussianBlur stdDeviation="7"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_14"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.90909087657928467 0.90909087657928467" stitchTiles="stitch" numOctaves="3" result="noise" seed="0" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(0, 0, 0, 0.18)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect2_noise_0_14">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+<feBlend mode="normal" in="effect2_noise_0_14" in2="effect1_dropShadow_0_14" result="effect2_noise_0_14"/>
+</filter>
+<clipPath id="clip0_0_14">
+<rect width="340" height="182" fill="white" transform="translate(14 8)"/>
+</clipPath>
+</defs>
+</svg>

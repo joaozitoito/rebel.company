@@ -1,0 +1,1978 @@
+/*
+ * Home, mobile first (Figma 42:111 celular, 37:111 desktop).
+ * Base = celular (a partir de 320px) · 640px = tablet · 1001px = composição do desktop · 1281px = medidas do quadro de 1440.
+ */
+
+/* ---------- Base das seções ---------- */
+.secao {
+  position: relative;
+  overflow: clip; /* clip, não hidden: hidden viraria o scroller das animações de scroll */
+  view-timeline-name: --secao;
+}
+.vermelha {
+  background: var(--poste-vermelho);
+  color: var(--papel);
+}
+.creme {
+  background: var(--papel);
+  color: var(--tinta);
+}
+.escura {
+  background: var(--tinta);
+  color: var(--papel);
+}
+.palco {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+.palco :where(h1, h2, h3, p, dl, dd, ul, figure) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.soDesktop,
+.manchasGrandes {
+  display: none;
+}
+
+/* ---------- Fundo (o movimento das luzes mora em components/Luzes) ---------- */
+.mancha {
+  position: absolute;
+  left: calc(50% - 195px + var(--x));
+  background-size: 100% 100%;
+}
+.palavra {
+  position: absolute;
+  left: calc(50% - 195px + var(--xc));
+  top: var(--yc);
+  font-family: var(--font-script), cursive;
+  font-size: var(--tc);
+  line-height: normal;
+  white-space: nowrap;
+  opacity: 0.06;
+}
+
+/* ---------- Tipografia comum ---------- */
+.titulo {
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+}
+.corpo {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.creme .corpo {
+  color: var(--tinta-suave);
+}
+.rotulo {
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.recado {
+  font-family: var(--font-titulo), serif;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--poste-vermelho);
+}
+
+/* ---------- Botão ---------- */
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 16px clamp(18px, 6.6vw, 26px) 14px;
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 900;
+  font-size: clamp(25px, 7.2vw, 28px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: gap 0.2s, padding 0.2s, box-shadow 0.2s, translate 0.1s;
+}
+.botao:active {
+  translate: 3px 3px;
+}
+.vermelho {
+  background: var(--poste-vermelho);
+  color: var(--papel);
+}
+.tinta {
+  background: var(--tinta);
+  color: var(--papel);
+}
+.papel {
+  background: var(--papel);
+  color: var(--tinta);
+}
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.secao a:focus-visible,
+.barraFixa a:focus-visible {
+  outline: 3px solid var(--vermelho-claro);
+  outline-offset: 3px;
+}
+
+/* ---------- Papel rasgado e fita ---------- */
+.lambe,
+.folha,
+.historia,
+.achar {
+  position: relative;
+  isolation: isolate;
+  rotate: var(--r);
+  color: var(--tinta);
+}
+.papelRasgado {
+  position: absolute;
+  inset: -8px -14px -20px; /* sobra da sombra no SVG */
+  z-index: -1;
+  background: var(--m) 0 0 / 100% 100%;
+}
+.fita {
+  position: absolute;
+  z-index: 1;
+  width: 94px;
+  height: 29px;
+  pointer-events: none;
+}
+.supEsq {
+  left: -43px;
+  top: -10px;
+  rotate: -38deg;
+}
+.supDir {
+  right: -43px;
+  top: -10px;
+  rotate: 38deg;
+}
+.infEsq,
+.infDir {
+  display: none;
+}
+.topo {
+  left: calc(50% - 47px);
+  top: -12px;
+  rotate: var(--fita, -4deg);
+}
+.semFoto {
+  display: grid;
+  place-items: center;
+  background: #9e998f;
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 24px 28px;
+}
+.heroTopo {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--papel);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.assinatura {
+  height: 1.59em;
+  margin: 4px 0 0 -0.05em;
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  font-size: min(145px, 30.2vw);
+  line-height: 1;
+  white-space: nowrap;
+}
+.assinatura span {
+  display: block;
+  width: max-content;
+}
+.assinatura span + span {
+  margin: -0.326em 0 0 0.49em;
+  font-size: 0.78em;
+}
+.heroTitulo {
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.05;
+}
+.manifesto {
+  margin-top: 13px;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero .botoes {
+  margin-top: 12px;
+}
+.endereco {
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.horarios {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 61px auto 42px;
+}
+.horariosCard {
+  padding: 46px 24px 24px;
+  border-radius: 20px;
+  background: var(--papel);
+  box-shadow: 0 18px 40px #330d0d59;
+  color: var(--tinta-suave);
+  font-family: var(--font-numero), sans-serif;
+  text-transform: uppercase;
+  rotate: -2deg;
+}
+.horariosCard h2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  font-size: 54px;
+  line-height: 1;
+  text-transform: none;
+  color: var(--poste-vermelho);
+}
+.horariosCard small,
+.horariosCard dt {
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.horariosCard dl > div {
+  display: grid;
+  grid-template: "hora toggle" "dia toggle" / 1fr auto;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linha);
+}
+.horariosCard dt {
+  grid-area: dia;
+}
+.horariosCard dd {
+  grid-area: hora;
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--poste-vermelho);
+}
+.horariosCard [data-aberto="false"] dd {
+  color: var(--cinza-texto);
+}
+.toggle {
+  position: relative;
+  grid-area: toggle;
+  width: 52px;
+  height: 28px;
+}
+.toggle img {
+  position: absolute;
+  inset: 0;
+}
+.toggle img:first-child:not(:only-child) {
+  visibility: hidden; /* "desligado" só aparece antes de ligar */
+}
+.relogio {
+  position: absolute;
+  top: -30px;
+  left: calc(50% - 33px);
+  width: 66px;
+  height: 66px;
+}
+.relogio circle {
+  fill: var(--poste-vermelho);
+  stroke: var(--papel);
+  stroke-width: 5;
+}
+.relogio path {
+  fill: none;
+  stroke: var(--papel);
+  stroke-width: 2;
+}
+.relogio .ponteiroHora,
+.relogio .ponteiroMinuto {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* ---------- Faixas ---------- */
+.faixas {
+  position: relative;
+  height: 150px;
+  overflow: clip;
+  background: linear-gradient(#d2473f, var(--muro) 50%, var(--papel));
+}
+.faixa {
+  position: absolute;
+  inset: 49px -10% auto;
+  overflow: clip;
+  height: 52px;
+  background: var(--poste-vermelho);
+  color: var(--tinta);
+  rotate: -5deg;
+}
+.faixa[data-estrela="vermelha"] {
+  background: var(--tinta);
+  color: var(--papel);
+  box-shadow: 0 6px 12px #00000059;
+  rotate: 5deg;
+}
+.trilho {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: max-content;
+  height: 100%;
+  padding-right: 17px;
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 900;
+  font-size: 31px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.trilho img {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- Serviços ---------- */
+.servicos {
+  padding-block: 56px 64px;
+}
+.servicosTexto {
+  display: grid;
+  gap: 16px;
+}
+.servicosBotao {
+  margin-top: 32px;
+}
+.chamada {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--poste-vermelho);
+}
+.servicos .titulo {
+  font-size: clamp(38px, 11.3vw, 52px);
+}
+.rabisco {
+  width: max-content;
+  padding-bottom: 18px;
+  background: url(/rebel/home/rabisco.svg) 0 100% / 330px 24px no-repeat;
+  font-family: var(--font-titulo), serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.placa {
+  position: relative;
+  margin: 52px 2px 0;
+  rotate: 1deg;
+}
+.placaConteudo {
+  padding: 28px 22px 26px;
+  background: var(--muro);
+  box-shadow: 0 10px 20px #00000073;
+  color: var(--papel);
+  font-family: var(--font-numero), sans-serif;
+  text-transform: uppercase;
+}
+.placa h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 8px 0;
+  font-weight: 900;
+  font-size: 35px;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+}
+.placa h3 small {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--fita);
+  opacity: 0.85;
+}
+.placa dl + h3,
+.precosCarregando + h3 {
+  padding-top: 30px;
+}
+.precosCarregando {
+  height: 429px; /* mesma altura da tabela carregada, pra página não pular */
+}
+.linha {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.linha i {
+  flex: 1;
+  height: 3px;
+  background: url(/rebel/home/pontilhado.svg) 0 0 / 506px 3px repeat-x;
+}
+.linha dd {
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+.placaNota {
+  padding-top: 28px;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: var(--fita);
+}
+
+/* ---------- Equipe ---------- */
+.equipe {
+  padding-block: 50px 56px;
+}
+.equipe h2 {
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: clamp(46px, 14.3vw, 64px);
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.equipe h2 em {
+  display: block;
+  margin-top: -4px;
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 0.9;
+  color: var(--vermelho-claro);
+}
+.lambes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 38px;
+  margin-top: 37px;
+}
+.lambe {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  max-width: 400px;
+  min-height: 182px;
+  padding: 16px;
+  text-decoration: none;
+}
+.lambe .semFoto {
+  flex: none;
+  width: 34%;
+  height: 150px;
+}
+.lambe > div {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+}
+.funcao {
+  padding: 4px 8px 3px;
+  background: var(--poste-vermelho);
+  color: var(--papel);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.funcao.tinta {
+  background: var(--tinta);
+}
+.lambe h3 {
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: clamp(32px, 10vw, 42px);
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+}
+.lambe p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+.lambe b {
+  font-family: var(--font-titulo), serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--poste-vermelho);
+}
+
+/* ---------- Flash ---------- */
+.flash {
+  padding-block: 49px 40px;
+}
+.folha {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 26px 18px;
+}
+.folhaTopo .titulo {
+  margin: 16px 0;
+  font-size: clamp(34px, 10vw, 46px);
+}
+.folhaTopo .recado {
+  font-size: 17px;
+}
+.desenhos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+.desenhos li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 6px;
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.desenhos li:nth-child(n + 5) {
+  display: none;
+}
+.desenhos div {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1.5px dashed var(--tinta);
+  color: var(--cinza-texto);
+}
+.desenhos b {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+}
+.desenhos [data-reservado="true"] b {
+  text-decoration: line-through;
+  color: var(--cinza-texto);
+}
+.carimbo {
+  padding: 4px 10px 2px;
+  border: 2.5px solid;
+  color: var(--poste-vermelho);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+  rotate: 14deg;
+}
+
+/* ---------- Trabalhos ---------- */
+.trabalhos {
+  display: flex;
+  flex-direction: column;
+  padding-block: 50px 36px;
+}
+.trabalhos h2 {
+  max-width: 5em;
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: clamp(38px, 10.5vw, 50px);
+  line-height: 1;
+}
+.varal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px 16px;
+  margin-top: 56px;
+}
+.varal > * {
+  min-width: 0;
+}
+.xerox {
+  position: relative;
+  padding: 7px 7px 20px;
+  background: #fff;
+  box-shadow: 0 8px 18px #330d0d59;
+  color: var(--tinta);
+  rotate: var(--r);
+}
+.xerox .foto,
+.xerox .semFoto {
+  width: 100%;
+  aspect-ratio: 250 / 313;
+  object-fit: cover;
+}
+.xerox .semFoto {
+  letter-spacing: 0.06em;
+}
+.foto {
+  display: block;
+  filter: grayscale(1);
+  transition: filter 0.4s;
+}
+.xerox:active .foto {
+  filter: none;
+}
+.xerox figcaption {
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.x1,
+.x6,
+.marca {
+  display: none;
+}
+.x3 {
+  order: -1;
+}
+.x2 {
+  margin-top: 11px;
+}
+.x4 {
+  translate: 6px 0;
+}
+.x5 {
+  margin-top: 16px;
+}
+.insta {
+  order: 1;
+  align-self: flex-start;
+  margin-top: 32px;
+  padding: 10px 0; /* alvo de toque de 44px */
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.2;
+  text-decoration: none; /* cor do papel: pêssego só em título grande */
+  white-space: nowrap;
+  rotate: 2deg;
+}
+.marca {
+  position: relative;
+  font-family: var(--font-titulo), serif;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  rotate: 4deg;
+}
+.marca small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-texto), sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.marca img {
+  position: absolute;
+  right: 28px;
+  bottom: calc(100% + 26px);
+  width: 90px;
+  height: 60px;
+  rotate: -74deg;
+}
+
+/* ---------- A casa: lado a lado quando cabem os dois, senão empilha ---------- */
+.casa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 44px 40px;
+  padding-block: 49px 68px;
+}
+.historia {
+  flex: 1 1 340px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 26px 22px 44px;
+}
+.historia .titulo {
+  font-size: clamp(36px, 11.5vw, 54px);
+}
+.historia .recado {
+  font-size: 17px;
+}
+.casaLado {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.casaLado h2 {
+  width: max-content;
+  font-family: var(--font-titulo), serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--poste-vermelho);
+  text-shadow: 0 0 8px #be3b3459;
+  rotate: 5deg;
+}
+.casaLado ul {
+  display: grid;
+  gap: 8px;
+  margin: 36px 0 34px 6px;
+  font-family: var(--font-titulo), serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(20px, 5.9vw, 25px);
+  line-height: 1.2;
+  rotate: 1deg;
+}
+.casaLado li::before {
+  content: "✦";
+  display: inline-block;
+  margin-right: 10px;
+  font-style: normal;
+  font-size: 13px;
+  vertical-align: middle;
+  color: var(--poste-vermelho);
+}
+.achar {
+  max-width: 320px;
+  min-height: 94px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+}
+.achar .rotulo {
+  margin-bottom: 4px;
+}
+.achar p:not(.rotulo) {
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+/* ---------- Agenda aberta ---------- */
+.agenda {
+  padding-block: 56px;
+}
+.agenda h2 {
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: clamp(50px, 14.1vw, 68px);
+  line-height: 1;
+}
+.agenda .corpo {
+  max-width: 300px;
+  margin: 18px 0 30px;
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  padding-block: 48px 120px; /* espaço da barra fixa */
+  text-align: center;
+}
+.soChegar {
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: clamp(56px, 8vw, 86px);
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  opacity: 0.95;
+}
+.colunas {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+  font-family: var(--font-nav), serif;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.rodapeLogo {
+  width: 255px;
+  max-width: 100%;
+  height: auto;
+}
+.colunas h2 {
+  margin-bottom: 4px;
+  font-family: var(--font-texto), sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.colunas a {
+  display: block;
+  padding: 10px 0; /* alvo de toque de 44px */
+  text-decoration: none;
+}
+.rodapeBase {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fita);
+}
+
+/* ---------- Barra fixa ---------- */
+.barraFixa {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: var(--tinta);
+  box-shadow: 0 -4px 14px #0006;
+}
+.barraFixa .botao {
+  flex: 1;
+  gap: 8px;
+  padding: 13px clamp(12px, 5vw, 21px) 12px;
+  font-size: 23px;
+}
+.barraFixa img {
+  width: 21px;
+  height: 21px;
+}
+
+/* Celular deitado: barra mais fina, sobra tela pro conteúdo */
+@media (max-height: 480px) {
+  .barraFixa {
+    padding-block: 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .barraFixa .botao {
+    padding-block: 11px;
+    font-size: 22px;
+  }
+}
+
+/* ---------- Só quem tem mouse ---------- */
+@media (hover: hover) {
+  .botao:hover {
+    gap: 22px;
+    padding-right: 18px;
+    box-shadow: 6px 6px 0 #111;
+  }
+  .faixa:hover .trilho {
+    animation-play-state: paused;
+  }
+  .xerox:hover .foto {
+    filter: none;
+  }
+  .lambe:hover b,
+  .insta:hover,
+  .colunas a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ==================== Tablet ==================== */
+@media (min-width: 640px) {
+  .soDesktop {
+    display: inline;
+  }
+  p.soDesktop,
+  small.soDesktop,
+  .folhaTopo .recado span,
+  .colunas small {
+    display: block;
+  }
+  .soCelular,
+  .manchasCelular {
+    display: none;
+  }
+  .manchasGrandes {
+    display: block;
+  }
+  .mancha {
+    left: calc(50% - 720px + var(--x));
+  }
+  .palavra {
+    left: auto;
+    right: -20px;
+    top: auto;
+    bottom: -40px;
+    font-size: min(var(--t), 30vw);
+  }
+  .palco {
+    max-width: 1440px;
+    padding-inline: 40px;
+  }
+  .corpo {
+    font-size: 17px;
+  }
+  .botao {
+    display: inline-flex;
+    width: auto;
+  }
+  .botoes {
+    gap: 14px;
+  }
+  .papelRasgado {
+    inset: -10px -18px -26px;
+    background-image: var(--d);
+  }
+
+  /* Hero: assinatura em cima, texto e card de horários lado a lado */
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 36px;
+    padding-block: 36px 44px;
+  }
+  .heroTopo,
+  .assinatura,
+  .endereco {
+    grid-column: 1 / -1;
+  }
+  .assinatura {
+    height: 1.632em;
+    margin: 10px 0 0;
+    font-size: 17.6vw;
+  }
+  .assinatura span + span {
+    margin: -0.408em 0 0 0.172em;
+    font-size: 1em;
+  }
+  .heroTitulo {
+    align-self: end;
+    font-size: clamp(36px, 5.2vw, 52px);
+    line-height: 1;
+  }
+  .manifesto {
+    margin-top: 18px;
+    font-size: 12px;
+  }
+  .hero .botoes {
+    align-self: start;
+    margin-top: 26px;
+  }
+  .horarios {
+    grid-area: 3 / 2 / 6 / 3;
+    align-self: center;
+    margin: 44px 0 30px;
+  }
+  .endereco {
+    margin-top: 16px;
+    font-size: 20px;
+  }
+
+  .faixas {
+    height: 190px;
+  }
+  .faixa {
+    top: 62px;
+    height: 66px;
+    rotate: -3.6deg;
+  }
+  .faixa[data-estrela="vermelha"] {
+    rotate: 3.6deg;
+  }
+  .trilho {
+    gap: 22px;
+    padding-right: 22px;
+    font-size: 39px;
+  }
+  .trilho img {
+    width: 19px;
+    height: 19px;
+  }
+
+  .servicos {
+    padding-block: 72px 80px;
+  }
+  .servicos .titulo {
+    font-size: 60px;
+  }
+  .servicos .corpo {
+    max-width: 560px;
+  }
+  .placaConteudo {
+    padding: 36px 32px 34px;
+  }
+  .placa h3 {
+    column-gap: 18px;
+    padding: 12px 0;
+    font-size: 36px;
+    line-height: 1;
+  }
+  .placa h3 small {
+    font-size: 21px;
+  }
+  .placa dl + h3,
+  .precosCarregando + h3 {
+    padding-top: 68px;
+    background: url(/rebel/home/divisor.svg) 0 0 / 100% 56px no-repeat;
+  }
+  .precosCarregando {
+    height: 590px;
+  }
+  .linha {
+    gap: 14px;
+    padding: 12px 0;
+    font-size: 26px;
+  }
+  .linha dd {
+    font-size: 30px;
+  }
+
+  .equipe {
+    padding-block: 72px 80px;
+  }
+  .equipeTopo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+  }
+  .equipe h2 {
+    font-size: min(94px, 6.53vw);
+  }
+  .equipe h2 em {
+    display: inline;
+    font-size: 1em;
+  }
+  .equipeTopo .corpo {
+    max-width: 380px;
+    translate: 0 14px;
+  }
+  .lambes {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(36px, 6vw, 86px);
+    margin-top: 84px;
+  }
+  .lambe {
+    flex-direction: column;
+    gap: 18px;
+    max-width: 392px;
+    padding: 24px 24px 30px;
+  }
+  .lambe .semFoto {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 344 / 400;
+    font-size: 12px;
+  }
+  .lambe > div {
+    gap: 14px;
+  }
+  .funcao {
+    padding: 6px 10px 4px;
+    font-size: 15px;
+  }
+  .lambe h3 {
+    font-size: clamp(44px, 7.4vw, 75px);
+  }
+  .lambe p {
+    font-size: 16px;
+  }
+  .lambe b {
+    font-size: clamp(17px, 2.3vw, 23px);
+  }
+
+  .flash {
+    padding-block: 72px 84px;
+  }
+  .folha {
+    padding: 38px 36px;
+  }
+  .infEsq,
+  .infDir {
+    display: block;
+  }
+  .infEsq {
+    left: -43px;
+    bottom: -10px;
+    rotate: 42deg;
+  }
+  .infDir {
+    right: -43px;
+    bottom: -10px;
+    rotate: -42deg;
+  }
+  .folhaTopo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  .folhaTopo .titulo {
+    margin: 4px 0 0;
+    font-size: clamp(38px, 5.2vw, 75px);
+  }
+  .folhaTopo .recado {
+    font-size: clamp(18px, 1.9vw, 27px);
+    white-space: nowrap;
+  }
+  .folhaTopo .recado span {
+    text-align: right;
+  }
+  .desenhos {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 994px;
+    margin: 26px 0;
+  }
+  .desenhos li:nth-child(n + 5) {
+    display: flex;
+  }
+  .folhaBase {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 10px;
+  }
+  .folhaBase .rotulo {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--cinza-texto);
+  }
+
+  .trabalhos {
+    padding-block: 72px 80px;
+  }
+  .trabalhos h2 {
+    max-width: none;
+    font-size: min(68px, 6.4vw);
+  }
+  .varal {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 32px;
+  }
+  .xerox {
+    padding: 10px 10px 28px;
+  }
+  .xerox figcaption {
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .x1,
+  .x6,
+  .marca {
+    display: block;
+  }
+  .x3 {
+    order: 0;
+  }
+  .x4 {
+    translate: none;
+  }
+  .marca {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: 27px;
+  }
+  .marca img {
+    right: -84px;
+    bottom: 20px;
+  }
+  .insta {
+    position: absolute;
+    right: 40px;
+    top: 80px;
+    order: 0;
+    margin: 0;
+    padding: 4px 0;
+    font-size: clamp(21px, 2.4vw, 31px);
+    rotate: 3deg;
+  }
+
+  .casa {
+    padding-block: 80px;
+  }
+  .historia {
+    padding: 36px 32px 48px;
+  }
+  .historia .titulo {
+    font-size: clamp(46px, 6vw, 86px);
+  }
+  .historia .recado {
+    font-size: 20px;
+  }
+  .casaLado h2 {
+    font-size: 64px;
+  }
+
+  .agenda {
+    padding-block: 72px;
+  }
+  .agenda h2 {
+    font-size: min(143px, 12vw);
+    text-shadow: 0 0 16px #f4ecdf4d;
+  }
+  .agenda .corpo {
+    max-width: 520px;
+    margin: 32px 0;
+    font-size: 19px;
+  }
+
+  .rodape {
+    padding-top: 72px;
+    text-align: left;
+  }
+  .colunas {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    justify-items: start;
+    gap: 32px 28px;
+    margin-block: 44px;
+    font-size: clamp(18px, 2.3vw, 24px);
+  }
+  .rodapeLogo {
+    grid-column: 1 / -1;
+    width: 237px;
+  }
+  .colunas small {
+    margin-top: 8px;
+    font-size: clamp(16px, 2vw, 21px);
+  }
+  .colunas p {
+    padding-block: 10px;
+    line-height: 1.4;
+  }
+  .rodapeBase {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 18px;
+    border-top: 1px solid #e8decf33;
+    font-size: 11px;
+  }
+}
+
+/* ==================== Desktop ==================== */
+@media (min-width: 901px) {
+  /* mesma largura em que o header troca o menu pelos links */
+  .barraFixa {
+    display: none;
+  }
+  .rodape {
+    padding-bottom: 36px;
+  }
+}
+
+@media (min-width: 1001px) {
+  .palco {
+    padding-inline: 48px;
+  }
+  .rotulo {
+    font-size: 12px;
+  }
+  .fita {
+    width: 123px;
+    height: 38px;
+  }
+  .supEsq,
+  .infEsq {
+    left: -57px;
+  }
+  .supDir,
+  .infDir {
+    right: -57px;
+  }
+  .supEsq,
+  .supDir {
+    top: -15px;
+  }
+  .infEsq,
+  .infDir {
+    bottom: -15px;
+  }
+  .topo {
+    left: calc(50% - 62px);
+    top: -17px;
+  }
+  .palavra {
+    left: calc(50% - 720px + var(--x));
+    right: auto;
+    top: var(--y);
+    bottom: auto;
+    font-size: var(--t);
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 48px 52px;
+  }
+  .heroTopo {
+    padding-bottom: 16px;
+    font-size: 12px;
+    line-height: 13px;
+    letter-spacing: 0.18em;
+  }
+  .assinatura {
+    margin-top: 13px;
+    font-size: 15.6vw;
+  }
+  .manifesto {
+    max-width: 560px;
+    margin-top: 20px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+  .hero .botoes {
+    margin: 33px 0 38px;
+  }
+  .endereco {
+    margin-top: 0;
+    line-height: 1.2;
+  }
+  .horarios {
+    grid-area: auto; /* absoluto dentro de grid se mede pela área */
+    position: absolute;
+    right: 40px;
+    top: 286px;
+    width: 330px;
+    margin: 0;
+    scale: 0.82;
+    transform-origin: 100% 0;
+  }
+  .horariosCard {
+    padding: 52px 30px 30px;
+    border-radius: 22px;
+    rotate: -3deg;
+  }
+  .horariosCard h2 {
+    font-size: 64px;
+  }
+  .horariosCard h2 small {
+    font-size: 12px;
+  }
+  .horariosCard dl > div {
+    margin-top: 18px;
+    padding-top: 12px;
+  }
+  .horariosCard dd {
+    font-size: 30px;
+  }
+  .relogio {
+    top: -35px;
+    left: calc(50% - 35px);
+    width: 78px;
+    height: 78px;
+  }
+
+  .faixas {
+    height: 230px;
+  }
+  .faixa {
+    top: 76px;
+    height: 78px;
+    rotate: -3.2deg;
+  }
+  .faixa[data-estrela="vermelha"] {
+    rotate: 3.2deg;
+  }
+  .trilho {
+    gap: 26px;
+    padding-right: 26px;
+    font-size: 46px;
+  }
+  .trilho img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .servicos {
+    display: grid;
+    grid-template-columns: minmax(300px, 440fr) minmax(0, 780fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: clamp(40px, 5vw, 76px);
+    padding-block: 110px 98px;
+  }
+  .servicosTexto {
+    grid-area: 2 / 1;
+    gap: 22px;
+  }
+  .servicosBotao {
+    grid-area: 3 / 1;
+  }
+  .servicos .titulo {
+    font-size: clamp(52px, 5vw, 72px);
+  }
+  .servicos .corpo {
+    max-width: 420px;
+  }
+  .rabisco {
+    font-size: clamp(20px, 1.74vw, 25px);
+  }
+  .placa {
+    grid-area: 1 / 2 / -1 / 2;
+    margin: 0;
+    rotate: 1.2deg;
+  }
+  .placaConteudo {
+    padding: 46px 32px 44px;
+    box-shadow: 0 14px 26px #00000073;
+  }
+
+  .equipe {
+    padding-block: 80px 86px;
+  }
+  .equipeTopo .corpo {
+    width: 380px;
+  }
+  .lambes {
+    margin-top: 131px;
+  }
+  .lambe {
+    min-height: 709px;
+  }
+
+  .flash {
+    padding-block: 77px 93px;
+  }
+  .folha {
+    padding: 46px 56px;
+  }
+  .desenhos {
+    gap: 22px;
+  }
+  .desenhos li {
+    row-gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .desenhos b {
+    font-size: 24px;
+  }
+  .carimbo {
+    padding: 6px 14px 4px;
+    border-width: 3px;
+    font-size: 30px;
+    translate: -12px -3px;
+  }
+
+  /* 4 fotos em cima, 2 embaixo e o recado no meio: larguras em fr sobre 1254 */
+  .trabalhos {
+    padding-block: 80px 134px;
+  }
+  .trabalhos h2 {
+    font-size: min(68px, 5.4vw);
+  }
+  .varal {
+    grid-template-columns: 164fr 106fr 58fr 66fr 204fr 58fr 164fr 116fr 48fr 66fr 204fr;
+    gap: 0;
+    max-width: 1254px;
+    margin-top: 88px;
+  }
+  .xerox .semFoto {
+    font-size: 11px;
+  }
+  .x1 {
+    grid-area: 1 / 1 / 2 / 3;
+    margin-top: 14px;
+  }
+  .x2 {
+    grid-area: 1 / 4 / 2 / 6;
+    margin-top: 0;
+  }
+  .x3 {
+    grid-area: 1 / 7 / 2 / 9;
+    margin-top: 20px;
+  }
+  .x4 {
+    grid-area: 1 / 10 / 2 / 12;
+    margin-top: 4px;
+  }
+  .x5 {
+    grid-area: 2 / 2 / 3 / 5;
+    margin-top: 4px;
+  }
+  .x6 {
+    grid-area: 2 / 8 / 3 / 11;
+    margin-top: 16px;
+  }
+  .marca {
+    grid-area: 2 / 5 / 3 / 8;
+    margin-top: 125px;
+    font-size: min(29px, 2.2vw);
+  }
+  .marca img {
+    right: 28px;
+    bottom: calc(100% + 26px);
+  }
+  .insta {
+    right: 72px;
+    top: 88px;
+    color: var(--vermelho-claro);
+  }
+
+  .casa {
+    display: grid;
+    grid-template-columns: minmax(0, 660px) minmax(0, 466px);
+    justify-content: space-between;
+    align-items: start;
+    column-gap: 60px;
+    padding: 80px 60px 80px 48px;
+  }
+  .historia {
+    gap: 18px;
+    min-height: 521px;
+    padding: 44px 52px 48px;
+  }
+  .historia .titulo {
+    max-width: 5.4em;
+    font-size: min(86px, 5.97vw);
+  }
+  .historia .corpo {
+    font-size: 20px;
+  }
+  .historia .recado {
+    font-size: 25px;
+  }
+  .casaLado h2 {
+    margin-top: 11px;
+    rotate: 6deg;
+  }
+  .casaLado ul {
+    gap: 12px;
+    margin: 70px 0 40px 12px;
+    font-size: min(34px, 2.36vw);
+    white-space: nowrap;
+    rotate: 1.5deg;
+  }
+  .casaLado li::before {
+    margin-right: 14px;
+    font-size: 18px;
+  }
+  .achar {
+    max-width: 360px;
+    min-height: 133px;
+    margin: 0;
+    padding: 16px 20px 18px;
+  }
+  .achar .rotulo {
+    font-size: 11px;
+  }
+  .achar p:not(.rotulo) {
+    font-size: 20px;
+  }
+
+  .agenda {
+    padding-block: 70px 58px;
+  }
+  .agenda h2 {
+    margin-left: -8px;
+    font-size: min(143px, 9.93vw);
+  }
+  .agenda .corpo {
+    margin: 48px 0 31px;
+  }
+  .botoes {
+    gap: 14px;
+  }
+
+  .colunas {
+    grid-template-columns: auto repeat(3, 1fr);
+    gap: 56px;
+    margin-block: 56px;
+    font-size: min(26px, 2.1vw);
+  }
+  .rodapeLogo {
+    grid-column: auto;
+    width: min(237px, 18vw);
+  }
+  .colunas h2 {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .colunas a {
+    padding: 0 0 8px;
+  }
+  .colunas p {
+    padding: 0;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 1281px) {
+  .palco {
+    padding-inline: 72px;
+  }
+  .assinatura {
+    font-size: min(250px, 17.36vw);
+  }
+  .heroTitulo {
+    font-size: 64px;
+  }
+  .horarios {
+    right: 62px;
+    scale: none;
+  }
+  .placaConteudo {
+    padding-inline: 52px;
+  }
+  .placa h3 {
+    font-size: 41px;
+  }
+  .placa h3 small {
+    font-size: 26px;
+  }
+  .precosCarregando {
+    height: 670px;
+  }
+  .linha {
+    font-size: 32px;
+  }
+  .linha dd {
+    font-size: 36px;
+  }
+  .insta {
+    right: 156px;
+    top: 100px;
+  }
+  .casa {
+    padding: 97px 122px 106px 66px;
+  }
+  .casaLado h2 {
+    font-size: 86px;
+  }
+  .achar {
+    margin-left: 38px;
+  }
+  .agenda .corpo {
+    margin-top: 116px;
+  }
+}
+
+/* ==================== Movimento (HANDOFF seção 5) ==================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada do hero */
+  .assinatura span {
+    --de: -260px;
+    animation: entra 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .assinatura span + span {
+    --de: 260px;
+    animation-delay: 0.15s;
+  }
+  .heroTitulo,
+  .manifesto,
+  .hero .botoes,
+  .endereco {
+    animation: sobe 0.7s 0.6s ease-out both;
+  }
+  .manifesto {
+    animation-delay: 0.75s;
+  }
+  .hero .botoes,
+  .endereco {
+    animation-delay: 0.9s;
+  }
+  .horarios {
+    animation: gira 0.9s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .toggle img:first-child:not(:only-child) {
+    animation: desliga 0.3s 1.6s both;
+  }
+  .toggle img + img {
+    animation: liga 0.3s 1.6s both;
+  }
+  .horariosCard dl > div:nth-child(2) .toggle img {
+    animation-delay: 1.9s;
+  }
+
+  /* Vida própria: roda sozinho, sem mouse nem scroll. Usa transform; as entradas usam translate/rotate. */
+  .horariosCard {
+    animation: flutua 5s ease-in-out infinite alternate;
+  }
+  .ponteiroMinuto {
+    animation: roda 10s linear infinite;
+  }
+  .ponteiroHora {
+    animation: roda 120s linear infinite;
+  }
+  .trilho {
+    animation: anda 45s linear infinite;
+  }
+  .faixa[data-estrela="papel"] .trilho {
+    animation-direction: reverse;
+  }
+  .trilho img {
+    animation: roda 5s linear infinite;
+  }
+  .botao img {
+    animation: cutuca 2.6s ease-in-out infinite;
+  }
+  .xerox,
+  .lambe {
+    --balanco: balanca 4.2s ease-in-out infinite alternate;
+    transform-origin: 50% 0; /* pendurado pela fita */
+    animation: var(--balanco);
+  }
+  .xerox:nth-child(2n),
+  .lambe + .lambe {
+    --balanco: balanca 5.4s -2s ease-in-out infinite alternate-reverse;
+  }
+  .casaLado li::before {
+    animation: pisca 2.4s ease-in-out infinite alternate;
+  }
+  .casaLado li:nth-child(2n)::before {
+    animation-delay: -1.2s;
+  }
+  .marca img {
+    animation: flutua 1.4s ease-in-out infinite alternate;
+  }
+
+  /* Ligadas ao scroll. Navegador sem suporte fica só com as de cima. */
+  @supports (animation-timeline: view()) {
+    .manchasCelular,
+    .manchasGrandes {
+      animation: profundidade linear both;
+      animation-timeline: --secao;
+    }
+    .palavra {
+      animation: desliza linear both;
+      animation-timeline: --secao;
+    }
+    .folha,
+    .historia,
+    .achar,
+    .placa {
+      animation: cola ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    .lambe,
+    .xerox {
+      animation: cola ease-out both, var(--balanco);
+      animation-timeline: view(), auto;
+      animation-range: entry 0% cover 28%, normal;
+    }
+    .lambe + .lambe,
+    .xerox:nth-child(2n) {
+      animation-range: entry 10% cover 36%, normal;
+    }
+    .servicosTexto > *,
+    .equipeTopo > *,
+    .trabalhos h2,
+    .casaLado h2,
+    .casaLado li,
+    .agenda h2,
+    .agenda .corpo,
+    .soChegar {
+      animation: chega ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    .linha {
+      animation: aparece ease-out both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 22%;
+    }
+    .linha i {
+      animation: desenha linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 34%;
+    }
+    .carimbo {
+      animation: carimba ease-in both;
+      animation-timeline: view();
+      animation-range: cover 24% cover 38%;
+    }
+    /* Sem mouse não tem hover: a foto ganha cor quando passa pelo meio da tela */
+    @media (hover: none) {
+      .foto {
+        animation: colore linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+}
+
+@keyframes entra {
+  from {
+    opacity: 0;
+    translate: var(--de) 0;
+  }
+}
+@keyframes sobe {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+@keyframes gira {
+  from {
+    opacity: 0;
+    translate: 260px 0;
+    rotate: 25deg;
+  }
+}
+@keyframes liga {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes desliga {
+  from {
+    visibility: visible;
+  }
+}
+@keyframes flutua {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px) rotate(0.8deg);
+  }
+}
+@keyframes roda {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes anda {
+  to {
+    translate: -50% 0;
+  }
+}
+@keyframes cutuca {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes balanca {
+  from {
+    transform: rotate(-1.1deg);
+  }
+  to {
+    transform: rotate(1.1deg);
+  }
+}
+@keyframes pisca {
+  to {
+    transform: rotate(90deg) scale(1.4);
+  }
+}
+@keyframes profundidade {
+  from {
+    translate: 0 -90px;
+  }
+  to {
+    translate: 0 90px;
+  }
+}
+@keyframes desliza {
+  from {
+    translate: 80px 0;
+  }
+  to {
+    translate: -80px 0;
+  }
+}
+@keyframes cola {
+  from {
+    opacity: 0;
+    translate: 0 70px;
+    rotate: calc(var(--r, 0deg) + 3deg);
+  }
+}
+@keyframes chega {
+  from {
+    opacity: 0;
+    translate: -48px 0;
+  }
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes desenha {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes carimba {
+  from {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+@keyframes colore {
+  0%,
+  30% {
+    filter: grayscale(1);
+  }
+  45%,
+  60% {
+    filter: grayscale(0);
+  }
+  75%,
+  100% {
+    filter: grayscale(1);
+  }
+}

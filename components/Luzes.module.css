@@ -1,0 +1,50 @@
+.luzes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* --p: quanto a luz anda na direção do ponteiro. Valores diferentes dão a profundidade. */
+.luz {
+  --p: 0.18;
+}
+.luz:nth-child(2n) {
+  --p: 0.3;
+}
+.luz:nth-child(3n) {
+  --p: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .luz {
+    translate: calc(var(--mx, 0px) * var(--p)) calc(var(--my, 0px) * var(--p));
+    transition: translate 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform-origin: 40% 42%; /* fora do centro: girar vira uma órbita */
+  }
+  .luzes[data-acesa] .luz {
+    animation:
+      orbita 26s linear infinite,
+      pulsa 7s ease-in-out infinite alternate;
+  }
+  .luzes[data-acesa] .luz:nth-child(2n) {
+    animation-duration: 19s, 9s;
+    animation-direction: reverse, alternate;
+  }
+  .luzes[data-acesa] .luz:nth-child(3n) {
+    animation-duration: 15s, 5.5s;
+  }
+}
+
+@keyframes orbita {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes pulsa {
+  from {
+    scale: 0.92;
+  }
+  to {
+    scale: 1.16;
+  }
+}

@@ -1,0 +1,34 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="368" height="229" viewBox="0 0 368 229" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Papel rasgado" filter="url(#filter0_dn_0_16)">
+<g clip-path="url(#clip0_0_16)">
+<path id="Vector" d="M14 8L24 9.87747L34 10.0984H44L54 13.4115L64 8.77308L74 12.9698L84 11.7549L94 12.0863L104 10.6505L114 12.8593L124 11.0923L134 14.1846L144 11.3132L154 10.6505L164 11.3132L174 13.1907H184L194 12.7489L204 12.9698L214 9.1044L224 10.4297L234 11.2027L244 14.4055L254 11.0923L264 9.43571L274 9.87747L284 8.33132L294 8.11044L304 13.4115L314 14.2951L324 14.5159L334 11.3132L344 13.3011L354 10.3192L353.5 19.044L350.8 41.1319L352.6 63.2198L353.7 85.3077L350.8 107.396L350.6 129.484L353.1 151.571L350.4 173.659L353.7 195.747L354 203.699L344 206.791L334 203.699L324 206.681L314 205.355L304 208.448L294 206.239L284 207.343L274 208.89L264 203.92L254 207.123L244 203.588L234 208.116L224 204.582L214 203.478L204 208.227L194 206.57L184 202.705L174 208.006L164 207.564L154 204.693L144 203.147H134L124 207.896L114 204.251L104 206.018L94 205.245L84 203.699L74 202.484L64 207.012L54 205.687L44 202.926L34 208.779L24 208.558L14 202.926L16.8 209L16.2 186.912L16.4 164.824L16.2 142.736L15.9 120.648L16.5 98.5604L16.1 76.4725L15.3 54.3846L15 32.2967L17.4 10.2088L14 8Z" fill="#F4ECDF"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_dn_0_16" x="0" y="0" width="368" height="229" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="6"/>
+<feGaussianBlur stdDeviation="7"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_16"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.90909087657928467 0.90909087657928467" stitchTiles="stitch" numOctaves="3" result="noise" seed="0" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(0, 0, 0, 0.18)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect2_noise_0_16">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+<feBlend mode="normal" in="effect2_noise_0_16" in2="effect1_dropShadow_0_16" result="effect2_noise_0_16"/>
+</filter>
+<clipPath id="clip0_0_16">
+<rect width="340" height="201" fill="white" transform="translate(14 8)"/>
+</clipPath>
+</defs>
+</svg>

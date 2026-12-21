@@ -1,11 +1,12 @@
-/* Agendar corte + Quase lá (Figma 98:321, 99:307, 131:1922, 159:874, 98:637) */
+/* Mobile first: base = celular · 640px = tablet · 1024px = duas colunas.
+   Agendar corte + Quase lá (Figma 98:321, 99:307, 131:1922, 159:874, 98:637) */
 
 /* ---------- Muro (fundo vermelho) ---------- */
 .muro {
   position: relative;
   overflow: hidden;
-  min-height: calc(100vh - 86px);
-  padding: 48px 72px 140px;
+  min-height: calc(100vh - 64px);
+  padding: 24px 16px 140px;
   background: var(--poste-vermelho);
   color: var(--papel);
 }
@@ -63,10 +64,10 @@
 }
 .palavra {
   position: absolute;
-  left: 823px;
-  top: 596px;
+  left: 20px;
+  top: 380px;
   font-family: var(--font-script), cursive;
-  font-size: 360px;
+  font-size: 200px;
   line-height: normal;
   white-space: nowrap;
   color: var(--papel);
@@ -82,27 +83,27 @@
   margin: 0;
   font-family: var(--font-titulo), serif;
   font-weight: 900;
-  font-size: 94px;
+  font-size: 46px;
   line-height: 0.88;
-  letter-spacing: -0.94px;
+  letter-spacing: -0.4px;
 }
 .subtitulo {
-  margin: 66px 0 30px 3px;
+  margin: 4px 0 28px;
   font-family: var(--font-titulo), serif;
   font-style: italic;
   font-weight: 700;
-  font-size: 27px;
+  font-size: 16px;
   line-height: 1.2;
   color: var(--vermelho-claro);
-  transform: rotate(2deg);
+  transform: none;
   transform-origin: left;
 }
 
 /* ---------- Layout ---------- */
 .grid {
-  display: grid;
-  grid-template-columns: minmax(0, 820px) 400px;
-  gap: 72px;
+  display: block;
+  grid-template-columns: minmax(0, 820px) minmax(330px, 400px);
+  gap: clamp(36px, 5vw, 72px);
   align-items: start;
 }
 .lateral {
@@ -119,7 +120,7 @@
   color: var(--tinta);
 }
 .ficha {
-  transform: rotate(0.6deg);
+  transform: none;
 }
 .papelFicha,
 .papelComanda,
@@ -143,13 +144,13 @@
   pointer-events: none;
 }
 .fitaEsq {
-  left: -50px;
-  top: -6px;
+  left: -30px;
+  top: -2px;
   transform: rotate(-38deg);
 }
 .fitaDir {
-  right: -50px;
-  top: -6px;
+  right: -30px;
+  top: -2px;
   transform: rotate(38deg);
 }
 .fitaComanda {
@@ -158,13 +159,14 @@
   width: 126px;
   height: 36px;
   transform: translateX(-50%) rotate(-2deg);
+  display: none;
 }
 
 .fichaConteudo {
   display: flex;
   flex-direction: column;
-  gap: 36px;
-  padding: 44px 48px 48px;
+  gap: 28px;
+  padding: 28px 18px 8px;
   background: var(--papel);
 }
 
@@ -187,34 +189,34 @@
   margin-bottom: 14px;
 }
 .passoNum {
-  padding: 4px 10px 2px;
+  padding: 3px 8px 1px;
   background: var(--poste-vermelho);
   font-family: var(--font-numero), sans-serif;
   font-weight: 900;
-  font-size: 26px;
+  font-size: 20px;
   line-height: 1;
   color: var(--papel);
 }
 .passoNome {
   font-family: var(--font-numero), sans-serif;
   font-weight: 900;
-  font-size: 37px;
+  font-size: 26px;
   line-height: 0.92;
   letter-spacing: 0.74px;
   text-transform: uppercase;
   color: var(--tinta);
 }
 .passoDados {
-  display: none; /* só no celular */
+  margin-bottom: 0; /* passo 4: só até o tablet */
 }
 
 /* ---------- Serviço ---------- */
 .servico {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   width: 100%;
-  padding: 14px 16px 12px;
+  padding: 12px 10px 10px;
   border: 0;
   border-bottom: 1px solid var(--tinta);
   background: transparent;
@@ -243,7 +245,7 @@
 }
 .servicoNome {
   font-weight: 700;
-  font-size: 27px;
+  font-size: 19px;
   line-height: 1.2;
   letter-spacing: 0.81px;
   white-space: nowrap;
@@ -260,10 +262,11 @@
   letter-spacing: 0.66px;
   color: var(--cinza-texto);
   white-space: nowrap;
+  display: none;
 }
 .preco {
   font-weight: 700;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 1.2;
   color: var(--poste-vermelho);
   white-space: nowrap;
@@ -354,8 +357,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 70px;
-  height: 86px;
+  width: 58px;
+  height: 74px;
   scroll-snap-align: start;
 }
 .diaSemana {
@@ -365,7 +368,7 @@
   color: var(--cinza-texto);
 }
 .diaNum {
-  font-size: 34px;
+  font-size: 28px;
   line-height: 0.95;
   letter-spacing: 0.68px;
 }
@@ -399,7 +402,7 @@
   border: 0;
   background: none;
   font-family: var(--font-texto), sans-serif;
-  font-size: 19px;
+  font-size: 15px;
   line-height: 1.2;
   color: var(--poste-vermelho);
   cursor: pointer;
@@ -443,7 +446,7 @@
 .calGrade {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  gap: 5px;
 }
 .calSemana {
   text-align: center;
@@ -489,8 +492,9 @@
 }
 .turno {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: stretch;
+  gap: 6px;
+  flex-direction: column;
 }
 .turnoNome {
   flex-shrink: 0;
@@ -504,19 +508,20 @@
   color: var(--cinza-texto);
 }
 .horarios {
-  display: flex;
+  display: grid;
   flex-wrap: wrap;
   gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
 }
 .horario {
-  width: 100px;
-  height: 48px;
+  width: auto;
+  height: 46px;
   border: 2px solid var(--tinta);
   background: var(--papel-claro);
   color: var(--tinta);
   font-family: var(--font-numero), sans-serif;
   font-weight: 700;
-  font-size: 23px;
+  font-size: 21px;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -544,23 +549,25 @@
 
 /* ---------- Comanda ---------- */
 .comanda {
-  margin-top: 8px;
-  transform: rotate(-1.6deg);
+  margin-top: 0;
+  transform: none;
+  background: var(--papel);
 }
 .papelComanda {
   left: -4.5%;
   top: -1.14%;
   width: 109%;
   height: 104.1%;
+  display: none;
 }
 .comandaConteudo {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 30px 32px 34px;
+  padding: 20px 18px 28px;
 }
 .comandaTopo {
-  display: flex;
+  display: none;
   justify-content: space-between;
   align-items: center;
   font-family: var(--font-numero), sans-serif;
@@ -635,7 +642,7 @@
   background: #fff;
   color: var(--tinta);
   font-family: var(--font-texto), sans-serif;
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1.2;
 }
 .campo input::placeholder {
@@ -703,7 +710,7 @@
 
 /* ---------- Bom saber ---------- */
 .bomSaber {
-  margin-top: 24px;
+  margin-top: 32px;
   padding: 18px 20px;
   border: 1px dashed var(--fita);
 }
@@ -744,10 +751,20 @@
   line-height: 1.2;
   transform: rotate(4deg);
   transform-origin: left;
+  display: none;
 }
 
 .barraFixa {
-  display: none;
+  display: flex;
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--tinta);
 }
 .carregandoPagina {
   font-family: var(--font-texto), sans-serif;
@@ -761,12 +778,13 @@
   width: min(600px, calc(100% - 32px));
   max-width: none;
   margin: 140px auto auto;
-  padding: 28px 32px 32px;
+  padding: 24px 20px;
   border: 0;
   background: var(--papel);
   color: var(--tinta);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   transform: rotate(-0.6deg);
+  margin-top: 80px;
 }
 .voou::backdrop {
   background: rgba(42, 26, 27, 0.55);
@@ -775,7 +793,7 @@
   margin: 0 0 10px;
   font-family: var(--font-titulo), serif;
   font-weight: 900;
-  font-size: 32px;
+  font-size: 26px;
   line-height: 1.05;
 }
 .voouTexto {
@@ -842,15 +860,15 @@
 
 /* ---------- Quase lá ---------- */
 .quaseLa {
-  display: grid;
-  grid-template-columns: minmax(0, 648px) 460px; /* recibo começa em x=720 no Figma */
+  display: block;
+  grid-template-columns: minmax(0, 648px) minmax(380px, 460px); /* recibo começa em x=720 no Figma */
   align-items: start;
 }
 .quaseTitulo {
-  margin: 22px 0 48px;
+  margin: 8px 0 28px;
   font-family: var(--font-titulo), serif;
   font-weight: 900;
-  font-size: 112px;
+  font-size: 64px;
   line-height: 1;
 }
 .acoes {
@@ -866,11 +884,13 @@
   padding: 16px 26px 14px;
   font-family: var(--font-numero), sans-serif;
   font-weight: 900;
-  font-size: 28px;
+  font-size: 22px;
   line-height: 1;
   letter-spacing: 0.56px;
   text-transform: uppercase;
   text-decoration: none;
+  width: 100%;
+  justify-content: space-between;
 }
 .botaoTinta {
   background: var(--tinta);
@@ -888,7 +908,8 @@
   isolation: isolate;
   margin-top: 100px;
   color: var(--tinta);
-  transform: rotate(-2deg);
+  transform: rotate(-1deg);
+  margin: 48px 6px 0;
 }
 .papelRecibo {
   left: -3.91%;
@@ -915,198 +936,245 @@
   margin: 0;
   font-family: var(--font-numero), sans-serif;
   font-weight: 900;
-  font-size: 47px;
+  font-size: 34px;
   line-height: 0.95;
   letter-spacing: 0.94px;
   text-transform: uppercase;
 }
 
-/* ---------- Celular ---------- */
-@media (max-width: 900px) {
+/* Até o tablet a comanda vira o passo 4 da ficha: sem repetir o resumo (já está na barra fixa) */
+.comanda .linhas {
+  display: none;
+}
+.soDesktop {
+  display: none;
+}
+.ficha .fita {
+  width: 84px;
+  height: 24px;
+}
+.barraResumo {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  font-family: var(--font-numero), sans-serif;
+  text-transform: uppercase;
+  color: var(--papel);
+}
+.barraQuando {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: var(--fita);
+}
+.barraTotal {
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.barraFixa .confirmar {
+  flex: 1;
+  min-height: 52px;
+  padding: 12px 18px 10px;
+  font-size: 22px;
+}
+@media (min-width: 640px) {
   .muro {
-    min-height: calc(100vh - 64px);
-    padding: 24px 16px 140px;
+    padding: 40px 40px 140px;
   }
-  .palavra {
-    left: 20px;
-    top: 380px;
-    font-size: 200px;
+  .conteudo {
+    max-width: 720px;
+    margin-inline: auto;
   }
   .titulo {
-    font-size: 46px;
-    letter-spacing: -0.4px;
+    font-size: 68px;
   }
   .subtitulo {
-    margin: 4px 0 28px;
-    font-size: 16px;
-    transform: none;
-  }
-  .soDesktop {
-    display: none;
-  }
-  .grid {
-    display: block;
-  }
-
-  .ficha {
-    transform: none;
-  }
-  .fichaConteudo {
-    gap: 28px;
-    padding: 28px 18px 8px;
-  }
-  .ficha .fita {
-    width: 84px;
-    height: 24px;
-  }
-  .fitaEsq {
-    left: -30px;
-    top: -2px;
-  }
-  .fitaDir {
-    right: -30px;
-    top: -2px;
-  }
-  .passoNum {
-    font-size: 20px;
-    padding: 3px 8px 1px;
-  }
-  .passoNome {
-    font-size: 26px;
-  }
-  .servico {
-    gap: 8px;
-    padding: 12px 10px 10px;
-  }
-  .servicoNome {
-    font-size: 19px;
-  }
-  .duracao {
-    display: none;
-  }
-  .preco {
-    font-size: 22px;
-  }
-  .dia {
-    width: 58px;
-    height: 74px;
-  }
-  .diaNum {
-    font-size: 28px;
-  }
-  .linkCal {
-    font-size: 15px;
-  }
-  .calGrade {
-    gap: 5px;
-  }
-  .turno {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .horarios {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .horario {
-    width: auto;
-    height: 46px;
+    margin-block: 12px 34px;
     font-size: 21px;
   }
-
-  /* Comanda vira o passo 4, continuação da ficha */
-  .comanda {
-    margin-top: 0;
-    transform: none;
-    background: var(--papel);
-  }
-  .papelComanda,
-  .fitaComanda,
-  .comandaTopo,
-  .linhas {
-    display: none;
+  .fichaConteudo {
+    padding: 38px 36px 12px;
   }
   .comandaConteudo {
-    padding: 20px 18px 28px;
+    padding: 24px 36px 36px;
   }
-  .passoDados {
-    display: flex;
-    margin-bottom: 0;
-  }
-  .campo input {
-    font-size: 18px;
-  }
-  .bomSaber {
-    margin-top: 32px;
-  }
-  .semCadastro {
-    display: none;
-  }
-
-  .barraFixa {
-    position: fixed;
-    z-index: 20;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--tinta);
-  }
-  .barraResumo {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    font-family: var(--font-numero), sans-serif;
-    text-transform: uppercase;
-    color: var(--papel);
-  }
-  .barraQuando {
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.6px;
-    color: var(--fita);
-  }
-  .barraTotal {
-    font-weight: 700;
-    font-size: 24px;
-    line-height: 1.1;
-  }
-  .barraFixa .confirmar {
-    flex: 1;
-    min-height: 52px;
-    padding: 12px 18px 10px;
-    font-size: 22px;
-  }
-
-  .voou {
-    margin-top: 80px;
-    padding: 24px 20px;
-  }
-  .voouTitulo {
+  .servicoNome,
+  .preco {
     font-size: 26px;
   }
-
-  .quaseLa {
-    display: block;
-  }
-  .quaseTitulo {
-    margin: 8px 0 28px;
-    font-size: 64px;
+  .horarios {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   }
   .botao {
-    width: 100%;
-    justify-content: space-between;
-    font-size: 22px;
+    width: auto;
+    font-size: 26px;
   }
   .recibo {
-    margin: 48px 6px 0;
-    transform: rotate(-1deg);
+    max-width: 460px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .muro {
+    min-height: calc(100vh - 86px);
+    padding: 48px clamp(40px, 5vw, 72px) 140px;
+  }
+  .conteudo {
+    max-width: 1300px;
+    margin-inline: 0;
+  }
+  .recibo {
+    max-width: none;
+  }
+  .palavra {
+    left: 823px;
+    top: 596px;
+    font-size: 360px;
+  }
+  .titulo {
+    font-size: 94px;
+    letter-spacing: -0.94px;
+  }
+  .subtitulo {
+    margin: 66px 0 30px 3px;
+    font-size: clamp(19px, 1.88vw, 27px);
+    transform: rotate(2deg);
+  }
+  .soDesktop {
+    display: inline;
+  }
+  .confirmar.soDesktop {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .ficha {
+    transform: rotate(0.6deg);
+  }
+  .fichaConteudo {
+    gap: 36px;
+    padding: 44px 48px 48px;
+  }
+  .ficha .fita {
+    width: 120px;
+    height: 34px;
+  }
+  .fitaEsq {
+    left: -50px;
+    top: -6px;
+  }
+  .fitaDir {
+    right: -50px;
+    top: -6px;
+  }
+  .passoNum {
+    font-size: 26px;
+    padding: 4px 10px 2px;
+  }
+  .passoNome {
+    font-size: 37px;
+  }
+  .servico {
+    gap: 14px;
+    padding: 14px 16px 12px;
+  }
+  .servicoNome {
+    font-size: 27px;
+  }
+  .duracao {
+    display: inline;
+  }
+  .preco {
+    font-size: 30px;
+  }
+  .dia {
+    width: 70px;
+    height: 86px;
+  }
+  .diaNum {
+    font-size: 34px;
+  }
+  .linkCal {
+    font-size: 19px;
+  }
+  .calGrade {
+    gap: 8px;
+  }
+  .turno {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .horarios {
+    display: flex;
+  }
+  .horario {
+    width: 100px;
+    height: 48px;
+    font-size: 23px;
+  }
+  .comanda {
+    margin-top: 8px;
+    transform: rotate(-1.6deg);
+    background: none;
+  }
+  .papelComanda {
+    display: block;
+  }
+  .fitaComanda {
+    display: block;
+  }
+  .comandaTopo {
+    display: flex;
+  }
+  .comanda .linhas {
+    display: flex;
+  }
+  .comandaConteudo {
+    padding: 30px 32px 34px;
+  }
+  .passoDados {
+    display: none;
+    margin-bottom: 14px;
+  }
+  .campo input {
+    font-size: 21px;
+  }
+  .bomSaber {
+    margin-top: 24px;
+  }
+  .semCadastro {
+    display: block;
+  }
+  .barraFixa {
+    display: none;
+  }
+  .voou {
+    margin-top: 140px;
+    padding: 28px 32px 32px;
+  }
+  .voouTitulo {
+    font-size: 32px;
+  }
+  .quaseLa {
+    display: grid;
+  }
+  .quaseTitulo {
+    margin: 22px 0 48px;
+    font-size: min(112px, 9vw);
+  }
+  .botao {
+    width: auto;
+    justify-content: normal;
+    font-size: 28px;
+  }
+  .recibo {
+    margin: 100px 0 0;
+    transform: rotate(-2deg);
   }
   .reciboQuando {
-    font-size: 34px;
+    font-size: 47px;
   }
 }
