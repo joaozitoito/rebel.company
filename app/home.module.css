@@ -1696,30 +1696,34 @@
 
 /* ==================== Movimento (HANDOFF seção 5) ==================== */
 @media (prefers-reduced-motion: no-preference) {
-  /* Entrada do hero */
+  /* Abertura (Figma 98:733 e 99:607): 0,4s só com o vermelho, aí tudo entra junto na mola "Bouncy" (600/15).
+     Navegador sem linear() mostra o hero parado, já no lugar. */
+  .hero {
+    --mola: 1.1s 0.4s
+      linear(
+        0, 0.191, 0.608, 1.024, 1.291, 1.363, 1.281, 1.126, 0.979, 0.888, 0.869, 0.903, 0.96, 1.012,
+        1.042, 1.047, 1.034, 1.012, 0.994, 0.984, 0.983, 0.989, 0.996, 1.003, 1.006, 1.006, 1.004, 1.001,
+        0.999, 0.998, 0.998, 0.999, 1, 1, 1.001, 1.001, 1, 1, 1, 1, 1
+      )
+      both;
+    --acende: 0.1s 0.4s linear both; /* fora da mola, senão a transparência pisca */
+  }
   .assinatura span {
-    --de: -260px;
-    animation: entra 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --de: -200px;
+    animation: entra var(--mola), acende var(--acende);
   }
   .assinatura span + span {
-    --de: 260px;
-    animation-delay: 0.15s;
+    --de: 200px;
   }
   .heroTitulo,
   .manifesto,
   .hero .botoes,
   .endereco {
-    animation: sobe 0.7s 0.6s ease-out both;
-  }
-  .manifesto {
-    animation-delay: 0.75s;
-  }
-  .hero .botoes,
-  .endereco {
-    animation-delay: 0.9s;
+    animation: sobe var(--mola), acende var(--acende);
   }
   .horarios {
-    animation: gira 0.9s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --de: 420px;
+    animation: gira var(--mola);
   }
   .toggle img:first-child:not(:only-child) {
     animation: desliga 0.3s 1.6s both;
@@ -1729,6 +1733,18 @@
   }
   .horariosCard dl > div:nth-child(2) .toggle img {
     animation-delay: 1.9s;
+  }
+
+  @media (min-width: 1001px) {
+    .assinatura span {
+      --de: -260px;
+    }
+    .assinatura span + span {
+      --de: 260px;
+    }
+    .horarios {
+      --de: 560px;
+    }
   }
 
   /* Vida própria: roda sozinho, sem mouse nem scroll. Usa transform; as entradas usam translate/rotate. */
@@ -1755,13 +1771,13 @@
   }
   .xerox,
   .lambe {
-    --balanco: balanca 4.2s ease-in-out infinite alternate;
+    --balanco: 4.2s ease-in-out infinite alternate;
     transform-origin: 50% 0; /* pendurado pela fita */
-    animation: var(--balanco);
+    animation: balanca var(--balanco); /* nome fora da variável: CSS Modules não renomeia lá dentro */
   }
   .xerox:nth-child(2n),
   .lambe + .lambe {
-    --balanco: balanca 5.4s -2s ease-in-out infinite alternate-reverse;
+    --balanco: 5.4s -2s ease-in-out infinite alternate-reverse;
   }
   .casaLado li::before {
     animation: pisca 2.4s ease-in-out infinite alternate;
@@ -1798,7 +1814,7 @@
     }
     .lambe,
     .xerox {
-      animation: cola ease-out both, var(--balanco);
+      animation: cola ease-out both, balanca var(--balanco);
       animation-timeline: view(), auto;
       animation-range: entry 0% cover 28%, normal;
     }
@@ -1845,8 +1861,15 @@
 
 @keyframes entra {
   from {
-    opacity: 0;
     translate: var(--de) 0;
+  }
+}
+@keyframes acende {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 @keyframes sobe {
@@ -1857,9 +1880,8 @@
 }
 @keyframes gira {
   from {
-    opacity: 0;
-    translate: 260px 0;
-    rotate: 25deg;
+    translate: var(--de) 40px;
+    rotate: -15deg;
   }
 }
 @keyframes liga {
