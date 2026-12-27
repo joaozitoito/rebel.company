@@ -11,8 +11,31 @@
   cursor: pointer;
 }
 
+/* papel rasgado do Figma atrás do conteúdo; a sobra negativa é a sombra que vem no SVG */
+.papelIdeia {
+  --papel-m: url(/rebel/orcar/ideia-m.svg);
+  --papel-d: url(/rebel/orcar/ideia.svg);
+}
+.papelEmerson {
+  --papel-d: url(/rebel/orcar/emerson.svg);
+}
+.papelEnviada {
+  --papel-m: url(/rebel/orcar/enviada-m.svg);
+  --papel-d: url(/rebel/orcar/enviada.svg);
+}
+.papel::before {
+  content: "";
+  position: absolute;
+  inset: -8px -14px -20px;
+  z-index: -1;
+  background-image: var(--papel-m);
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
 .conteudo.conteudo {
   padding-bottom: 28px;
+  background: none;
 }
 
 /* ---------- Campos ---------- */
@@ -175,10 +198,9 @@
 }
 .bilhete {
   position: relative;
-  padding: 24px 20px;
-  background: var(--papel);
+  isolation: isolate;
+  padding: 24px 20px 36px;
   color: var(--tinta);
-  box-shadow: 0 8px 18px #330d0d59;
 }
 .fitaBilhete {
   position: absolute;
@@ -207,13 +229,17 @@
   }
   .bilhete {
     max-width: 460px;
-    padding: 26px 28px 30px;
+    padding: 26px 28px 40px;
   }
 }
 
 @media (min-width: 1024px) {
   .soCelular {
     display: none;
+  }
+  .papel::before {
+    inset: -10px -18px -26px;
+    background-image: var(--papel-d);
   }
   .conteudo.conteudo {
     padding-bottom: 48px;
@@ -238,8 +264,7 @@
     gap: 12px;
     max-width: 380px;
     padding: 24px 24px 28px;
-    background: var(--papel);
-    box-shadow: 0 8px 18px #330d0d59;
+    isolation: isolate;
     color: var(--tinta);
   }
   .semFoto {

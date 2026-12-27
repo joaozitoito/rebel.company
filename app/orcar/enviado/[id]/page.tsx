@@ -40,7 +40,7 @@ async function Pronto({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className={o.pronto}>
       <h1>Pedido pronto.</h1>
-      <section className={o.bilhete}>
+      <section className={`${o.bilhete} ${o.papel} ${o.papelEnviada}`}>
         <img src="/rebel/fita.svg" alt="" className={o.fitaBilhete} />
         <p className={s.reciboTopo}>tattoo · orçamento</p>
         <p className={o.recado}>

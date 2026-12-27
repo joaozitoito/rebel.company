@@ -67,7 +67,7 @@ export default function OrcarForm() {
   const rotuloEnviar = enviando ? "Enviando…" : "Enviar pelo WhatsApp";
 
   return (
-    <form className={s.ficha} onSubmit={enviar}>
+    <form className={`${s.ficha} ${o.papel} ${o.papelIdeia}`} onSubmit={enviar}>
       <img src="/rebel/fita.svg" alt="" className={`${s.fita} ${s.fitaEsq}`} />
       <img src="/rebel/fita.svg" alt="" className={`${s.fita} ${s.fitaDir}`} />
       <div className={`${s.fichaConteudo} ${o.conteudo}`}>

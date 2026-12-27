@@ -1,0 +1,34 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="856" height="1014" viewBox="0 0 856 1014" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Papel rasgado" filter="url(#filter0_dn_0_42)">
+<g clip-path="url(#clip0_0_42)">
+<path id="Vector" d="M18 10L30 15L42 16.3L54 16.6L66 16L78 14.8L90 13.6L102 12.7L114 14.6L126 13L138 12.8L150 15.4L162 14L174 16.7L186 12.8L198 17L210 15L222 14.7L234 12.4L246 13.5L258 17L270 11.3L282 16.4L294 15.9L306 15.4L318 12.2L330 15.1L342 11.9L354 10.7L366 16.5L378 14.6L390 16.2L402 10.3L414 15.3L426 10.5L438 16.4L450 12.7H462L474 14L486 12.8L498 14.9L510 13L522 16.5L534 13.7L546 15.7L558 10.3L570 15.4L582 10.9L594 11.8L606 13.3L618 13.5H630L642 10.6L654 14.2L666 15L678 16.3L690 15.8L702 16.9H714L726 14.9L738 11.5L750 15.2L762 16.1L774 12.3L786 16.3L798 12.4L810 12L822 16.9L834 12.4L835.1 22L836.2 44L834.7 66L834.2 88L834.8 110L837.9 132L836.1 154L837 176L836.5 198L836 220L834.9 242L835.2 264L833.9 286L835.4 308L837.1 330L837.3 352L835.9 374L837.4 396L835.5 418L835.2 440L836 462L836.7 484L835.3 506L835 528L837.8 550L837.1 572L835.2 594L835 616L834 638L837.1 660L834.9 682L835.5 704L835.7 726L837.8 748L837.7 770L837.4 792L836.2 814L836.9 836L837.9 858L834.3 880L837.7 902L834 924L836 946L837.7 968L838 982.5L826 983.4L814 986.1L802 982.3L790 981.5L778 987.2L766 987.7L754 987L742 985.2L730 982.3L718 987.6L706 986L694 986.9L682 985.4L670 985.3L658 983.6L646 985L634 984.4L622 987L610 987.3L598 981.7L586 982.4L574 981.3L562 982.1L550 985.2L538 982.2L526 985.1L514 983.8L502 981.2L490 987.8L478 982.5L466 981.8L454 983L442 981.4L430 985.7L418 982.5L406 987.7L394 986.6L382 985L370 985.4L358 987.6L346 984.7L334 985.6L322 982.5L310 983.4L298 983L286 983.4L274 986.7L262 983L250 981.5L238 986.8L226 986.6L214 985.1L202 984.8L190 987.5L178 986.8L166 983.5L154 984.5L142 983.1L130 982L118 986L106 987.5L94 985.2L82 985.5L70 981.9L58 983.9L46 981.6L34 982.3L22 987.3L18.9 988L20.5 966L21.8 944L19.9 922L21.5 900L21.4 878L20.4 856L20.9 834L20.5 812L20.6 790L21.5 768L19.9 746L18.2 724L18.5 702L20.2 680L19.8 658L19 636L21.2 614L20.2 592L20.3 570L18.9 548L19.6 526L21.7 504L19.4 482L20.9 460L21.1 438L20.9 416L21.8 394L20.1 372L18.8 350L20.8 328L19 306L21.3 284L20.9 262L19 240L18.7 218L20 196L20.4 174L21.9 152L18.6 130L21.2 108L20.1 86L19.4 64L19.3 42L20.6 20L18 10Z" fill="#F4ECDF"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_dn_0_42" x="0" y="0" width="856" height="1014" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="9"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_42"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.90909087657928467 0.90909087657928467" stitchTiles="stitch" numOctaves="3" result="noise" seed="0" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(0, 0, 0, 0.18)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect2_noise_0_42">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+<feBlend mode="normal" in="effect2_noise_0_42" in2="effect1_dropShadow_0_42" result="effect2_noise_0_42"/>
+</filter>
+<clipPath id="clip0_0_42">
+<rect width="820" height="978" fill="white" transform="translate(18 10)"/>
+</clipPath>
+</defs>
+</svg>

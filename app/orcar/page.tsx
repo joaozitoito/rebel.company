@@ -27,7 +27,7 @@ export default function OrcarPage() {
         </p>
         <div className={s.grid}>
           <OrcarForm />
-          <aside className={o.lambe}>
+          <aside className={`${o.lambe} ${o.papel} ${o.papelEmerson}`}>
             <img src="/rebel/fita.svg" alt="" className={`${s.fita} ${s.fitaComanda}`} />
             <span className={o.semFoto}>cole a foto aqui</span>
             <span className={o.funcao}>Tatuador</span>
