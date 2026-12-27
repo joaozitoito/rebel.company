@@ -1,15 +1,27 @@
-// Seed idempotente: pode rodar de novo sem duplicar (npx prisma db seed).
+// Seed idempotente (npx prisma db seed): só cria o que falta, nunca desfaz o que a casa mudou no painel.
 import { db } from "../lib/db";
 
 const SEG_A_SAB = [1, 2, 3, 4, 5, 6];
 
-// Feriados = bloqueios da casa toda. Pra abrir num feriado, o painel apaga o bloqueio daquele dia.
-// Nacionais + 20/09 (RS) + 02/02 (Navegantes, Pelotas). Móveis de 2027: Sexta Santa 26/03, Corpus Christi 27/05.
-const FERIADOS = [
-  "2026-12-25",
-  "2027-01-01", "2027-02-02", "2027-03-26", "2027-04-21", "2027-05-01", "2027-05-27",
-  "2027-09-07", "2027-09-20", "2027-10-12", "2027-11-02", "2027-11-15", "2027-11-20", "2027-12-25",
-];
+// Nacionais + 20/09 (RS) + 02/02 (Navegantes, Pelotas). Entram fechados; o painel decide quais abrem.
+// shortcut: lista só até 2027; acrescentar 2028 aqui e rodar o seed de novo.
+const FERIADOS = {
+  "2026-12-25": "Natal",
+  "2027-01-01": "Ano-novo",
+  "2027-02-02": "Navegantes",
+  "2027-02-09": "Carnaval",
+  "2027-03-26": "Sexta-feira Santa",
+  "2027-04-21": "Tiradentes",
+  "2027-05-01": "Dia do Trabalho",
+  "2027-05-27": "Corpus Christi",
+  "2027-09-07": "Independência",
+  "2027-09-20": "Revolução Farroupilha",
+  "2027-10-12": "Nossa Senhora Aparecida",
+  "2027-11-02": "Finados",
+  "2027-11-15": "Proclamação da República",
+  "2027-11-20": "Consciência Negra",
+  "2027-12-25": "Natal",
+};
 
 async function main() {
   const seg_sex: [string, string] = ["09:00", "19:00"];
@@ -24,7 +36,7 @@ async function main() {
     faltasParaCobrar: 2,
     whatsappCasa: "5553981028496",
   };
-  await db.configCasa.upsert({ where: { id: 1 }, create: { id: 1, ...config }, update: config });
+  await db.configCasa.upsert({ where: { id: 1 }, create: { id: 1, ...config }, update: {} });
 
   const equipe = [
     { nome: "Guizzy", funcao: "BARBEIRO", instagram: "@guizzybarber", whatsapp: null, diasTrabalho: SEG_A_SAB },
@@ -32,7 +44,7 @@ async function main() {
   ] as const;
   for (const p of equipe) {
     const dados = { ...p, diasTrabalho: [...p.diasTrabalho] };
-    await db.profissional.upsert({ where: { nome: p.nome }, create: dados, update: dados });
+    await db.profissional.upsert({ where: { nome: p.nome }, create: dados, update: {} });
   }
 
   const servicos = [
@@ -41,23 +53,17 @@ async function main() {
     { nome: "Corte + barba", duracaoMin: 60, precoCentavos: 8000 },
     { nome: "Sobrancelha", duracaoMin: 10, precoCentavos: 1500 },
   ];
-  for (const s of servicos) await db.servico.upsert({ where: { nome: s.nome }, create: s, update: s });
+  for (const s of servicos) await db.servico.upsert({ where: { nome: s.nome }, create: s, update: {} });
 
   const planos = [
-    { nome: "2 cortes", inclui: "2 cortes por mês", precoCentavos: 8990 },
-    { nome: "4 cortes", inclui: "4 cortes por mês", precoCentavos: 15990 },
-    { nome: "4 cortes + barba", inclui: "4 cortes + barba por mês", precoCentavos: 29990 },
+    { nome: "2 cortes", inclui: "2 cortes por mês", cortes: 2, precoCentavos: 8990 },
+    { nome: "4 cortes", inclui: "4 cortes por mês", cortes: 4, precoCentavos: 15990 },
+    { nome: "4 cortes + barba", inclui: "4 cortes + barba por mês", cortes: 4, precoCentavos: 29990 },
   ];
-  for (const p of planos) await db.plano.upsert({ where: { nome: p.nome }, create: p, update: p });
+  for (const p of planos) await db.plano.upsert({ where: { nome: p.nome }, create: p, update: {} });
 
-  await db.bloqueio.deleteMany({ where: { profissionalId: null, motivo: "Feriado" } });
-  await db.bloqueio.createMany({
-    data: FERIADOS.map((dia) => ({
-      inicio: new Date(`${dia}T00:00:00-03:00`),
-      fim: new Date(`${dia}T23:59:59-03:00`),
-      motivo: "Feriado",
-    })),
-  });
+  for (const [dia, nome] of Object.entries(FERIADOS))
+    await db.feriado.upsert({ where: { dia }, create: { dia, nome }, update: { nome } });
 
   console.log("seed ok");
 }

@@ -27,6 +27,16 @@ export const ddmm = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 /** "2026-11-24" -> "ter, 24/11" */
 export const diaCurto = (dia: string) => `${semana(dia)}, ${ddmm(dia)}`;
 
+/** "07/09" -> { dia: 7, mes: 9 } */
+export function lerAniversario(bruto: string) {
+  const m = /^(\d{1,2})\/(\d{1,2})$/.exec(String(bruto).trim());
+  if (!m) return null;
+  const [dia, mes] = [Number(m[1]), Number(m[2])];
+  // 2024 é bissexto: aceita 29/02
+  const d = new Date(Date.UTC(2024, mes - 1, dia));
+  return d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia ? { dia, mes } : null;
+}
+
 /** Só dígitos com DDI 55. Aceita "(53) 9 8102-8496", "53981028496", "+55 53 ...". */
 export function normalizaWhatsapp(bruto: string) {
   let d = String(bruto).replace(/\D/g, "");

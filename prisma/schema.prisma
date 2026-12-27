@@ -37,6 +37,7 @@ enum FormaPagamento {
   DINHEIRO
   DEBITO
   CREDITO
+  PLANO // usou um corte do plano: não entra no faturado
 }
 
 enum StatusPedidoTattoo {
@@ -47,15 +48,16 @@ enum StatusPedidoTattoo {
 }
 
 model Profissional {
-  id           String        @id @default(cuid())
-  nome         String        @unique
+  id           String         @id @default(cuid())
+  nome         String         @unique
   funcao       Funcao
   whatsapp     String?
   instagram    String?
   diasTrabalho Int[] // 0 = domingo … 6 = sábado
-  ativo        Boolean       @default(true)
+  ativo        Boolean        @default(true)
   agendamentos Agendamento[]
   bloqueios    Bloqueio[]
+  sessoes      SessaoTattoo[]
 }
 
 model Servico {
@@ -71,22 +73,23 @@ model Plano {
   id            String    @id @default(cuid())
   nome          String    @unique
   inclui        String
+  cortes        Int       @default(0) // quantos cortes por mês
   precoCentavos Int
   ativo         Boolean   @default(true)
   clientes      Cliente[]
 }
 
 model Cliente {
-  id             String        @id @default(cuid())
+  id             String         @id @default(cuid())
   nome           String
-  whatsapp       String        @unique // só dígitos, com DDI: 5553981028496
+  whatsapp       String         @unique // só dígitos, com DDI: 5553981028496
   aniversarioDia Int?
   aniversarioMes Int?
   observacao     String?
-  faltas         Int           @default(0) // "Não veio"; a partir de ConfigCasa.faltasParaCobrar o próximo é cobrado
+  faltas         Int            @default(0) // "Não veio"; a partir de ConfigCasa.faltasParaCobrar o próximo é cobrado
   planoId        String?
-  plano          Plano?        @relation(fields: [planoId], references: [id])
-  criadoEm       DateTime      @default(now())
+  plano          Plano?         @relation(fields: [planoId], references: [id])
+  criadoEm       DateTime       @default(now())
   agendamentos   Agendamento[]
   pedidosTattoo  PedidoTattoo[]
 }
@@ -113,7 +116,7 @@ model Agendamento {
   @@index([profissionalId, inicio])
 }
 
-// profissionalId vazio = casa toda (feriado, folga geral)
+// profissionalId vazio = casa toda
 model Bloqueio {
   id             String        @id @default(cuid())
   profissionalId String?
@@ -121,8 +124,15 @@ model Bloqueio {
   inicio         DateTime      @db.Timestamptz(3)
   fim            DateTime      @db.Timestamptz(3)
   motivo         String?
+  criadoPor      String? // nome de quem bloqueou
 
   @@index([inicio])
+}
+
+model Feriado {
+  dia  String   @id // "YYYY-MM-DD"
+  nome String
+  abre Boolean? // vazio = a casa ainda não decidiu; até lá conta como fechado
 }
 
 model PedidoTattoo {
@@ -137,36 +147,59 @@ model PedidoTattoo {
   primeiraTattoo Boolean
   status         StatusPedidoTattoo @default(NOVO)
   criadoEm       DateTime           @default(now())
+  sessoesTotal   Int                @default(1) // "sessão 3 de 4"
   sessoes        SessaoTattoo[]
 }
 
+// "Sem duas sessões sobrepostas" também é EXCLUDE constraint: migrations/2_painel
 model SessaoTattoo {
-  id        String       @id @default(cuid())
-  pedidoId  String
-  pedido    PedidoTattoo @relation(fields: [pedidoId], references: [id])
-  inicio    DateTime     @db.Timestamptz(3)
-  fim       DateTime     @db.Timestamptz(3)
-  sinalPago Boolean      @default(false)
+  id             String          @id @default(cuid())
+  pedidoId       String
+  pedido         PedidoTattoo    @relation(fields: [pedidoId], references: [id])
+  profissionalId String
+  profissional   Profissional    @relation(fields: [profissionalId], references: [id])
+  inicio         DateTime        @db.Timestamptz(3)
+  fim            DateTime        @db.Timestamptz(3)
+  sinalPago      Boolean         @default(false)
+  valorCentavos  Int? // combinado com o cliente
+  formaPagamento FormaPagamento?
+  concluida      Boolean         @default(false)
+
+  @@index([inicio])
 }
 
 // Linha única (id = 1).
 model ConfigCasa {
-  id                  Int    @id @default(1)
+  id                  Int     @id @default(1)
   // dia da semana (0 = domingo) -> ["HH:MM", "HH:MM"]; dia ausente = fechado
   horarios            Json
   almocoInicio        String // "12:30"
   almocoFim           String // "13:30"
-  intervaloSlotsMin   Int    @default(45) // grade de horários oferecidos no site
-  antecedenciaMinDias Int    @default(1)
-  janelaDias          Int    @default(30)
-  toleranciaMin       Int    @default(5)
-  faltasParaCobrar    Int    @default(2)
+  intervaloSlotsMin   Int     @default(45) // grade de horários oferecidos no site
+  antecedenciaMinDias Int     @default(1)
+  janelaDias          Int     @default(30)
+  toleranciaMin       Int     @default(5)
+  faltasParaCobrar    Int     @default(2)
   whatsappCasa        String
+  precisaAprovacao    Boolean @default(true) // falso = pedido do site já entra confirmado
+  sinalCentavos       Int? // sinal da tattoo; vazio = a definir
+  parcelasMax         Int     @default(3)
 }
 
 model Usuario {
-  id        String @id @default(cuid())
-  nome      String
-  email     String @unique
-  senhaHash String
+  id         String    @id @default(cuid())
+  nome       String
+  email      String    @unique
+  senhaHash  String
+  tentativas Int       @default(0) // erros de senha seguidos
+  travadoAte DateTime?
+  sessoes    Sessao[]
+}
+
+// Login do painel. O cookie leva o token; aqui fica só o hash dele.
+model Sessao {
+  tokenHash String   @id
+  usuarioId String
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  expiraEm  DateTime
 }

@@ -37,7 +37,7 @@ export default function ConfirmadoPage({ params }: PageProps<"/agendar/confirmad
 async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [ag, config] = await Promise.all([
-    db.agendamento.findUnique({ where: { id }, include: { servico: true, profissional: true, cliente: true } }),
+    db.agendamento.findUnique({ where: { id }, include: { servico: true, profissional: true } }),
     db.configCasa.findUniqueOrThrow({ where: { id: 1 } }),
   ]);
   if (!ag) notFound();
@@ -45,8 +45,9 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
   const dia = diaLocal(ag.inicio);
   const quando = `${semana(dia)} ${ddmm(dia)} · ${hora(ag.inicio)}`;
   const comanda = String(ag.numero).padStart(4, "0");
+  // Sem o nome: quem agenda com o número de outra pessoa não pode descobrir como ela se chama.
   const mensagem =
-    `Oi! Sou ${ag.cliente.nome} e pedi um horário pelo site: ${ag.servico.nome} com ${ag.profissional.nome}, ` +
+    `Oi! Pedi um horário pelo site: ${ag.servico.nome} com ${ag.profissional.nome}, ` +
     `${quando.replace(" · ", " às ")}. Comanda nº ${comanda}.`;
   const whatsapp = `https://wa.me/${config.whatsappCasa}?text=${encodeURIComponent(mensagem)}`;
 
@@ -97,7 +98,7 @@ async function Comanda({ params }: { params: Promise<{ id: string }> }) {
             </div>
           </dl>
           <p className={s.aviso}>
-            Horário guardado até a gente confirmar pelo WhatsApp · tolerância de {config.toleranciaMin} min · a partir
+            {ag.status === "PENDENTE" && "Horário guardado até a gente confirmar pelo WhatsApp · "}tolerância de {config.toleranciaMin} min · a partir
             da {config.faltasParaCobrar}ª falta, o horário é cobrado.
           </p>
         </div>

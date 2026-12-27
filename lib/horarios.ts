@@ -9,7 +9,7 @@ export type ConfigHorarios = {
   janelaDias: number;
 };
 
-type Intervalo = { inicio: Date; fim: Date };
+export type Intervalo = { inicio: Date; fim: Date };
 
 export const STATUS_ATIVOS = ["PENDENTE", "CONFIRMADO"] as const;
 
@@ -17,11 +17,14 @@ export const STATUS_ATIVOS = ["PENDENTE", "CONFIRMADO"] as const;
 const FUSO = "-03:00";
 const FUSO_MS = 3 * 60 * 60 * 1000;
 
-const emHora = (dia: string, hhmm: string) => new Date(`${dia}T${hhmm}:00${FUSO}`);
+export const emHora = (dia: string, hhmm: string) => new Date(`${dia}T${hhmm}:00${FUSO}`);
+/** Erro da EXCLUDE constraint (23P01): o horário já é de outro. */
+export const ehConflito = (e: unknown) =>
+  /23P01|sem_sobreposicao/.test(String((e as Error)?.message) + JSON.stringify(e));
 export const diaLocal = (d: Date) => new Date(d.getTime() - FUSO_MS).toISOString().slice(0, 10);
-const somaDias = (dia: string, n: number) =>
+export const somaDias = (dia: string, n: number) =>
   new Date(Date.parse(`${dia}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-const sobrepoe = (a: Intervalo, b: Intervalo) => a.inicio < b.fim && a.fim > b.inicio;
+export const sobrepoe = (a: Intervalo, b: Intervalo) => a.inicio < b.fim && a.fim > b.inicio;
 
 /**
  * Inícios livres de um profissional num dia ("YYYY-MM-DD", horário de Pelotas).
@@ -34,11 +37,12 @@ export function horariosLivres(p: {
   config: ConfigHorarios;
   diasTrabalho: number[];
   agendamentos: (Intervalo & { status: string })[];
-  bloqueios: Intervalo[]; // do profissional e da casa toda (feriados entram aqui)
+  bloqueios: Intervalo[]; // do profissional, da casa toda e feriados
   agora?: Date;
 }): Date[] {
   const { dia, duracaoMin, config } = p;
-  const hoje = diaLocal(p.agora ?? new Date());
+  const agora = p.agora ?? new Date();
+  const hoje = diaLocal(agora);
   if (dia < somaDias(hoje, config.antecedenciaMinDias) || dia > somaDias(hoje, config.janelaDias)) return [];
 
   const semana = new Date(`${dia}T12:00:00Z`).getUTCDay();
@@ -63,10 +67,45 @@ export function horariosLivres(p: {
     const limite = emHora(dia, fim).getTime();
     for (let t = emHora(dia, ini).getTime(); t + duracao <= limite; t += passo) {
       const slot = { inicio: new Date(t), fim: new Date(t + duracao) };
-      if (!ocupados.some((o) => sobrepoe(slot, o))) livres.push(slot.inicio);
+      if (slot.inicio >= agora && !ocupados.some((o) => sobrepoe(slot, o))) livres.push(slot.inicio);
     }
   }
   return livres;
+}
+
+type Horarios = Parameters<typeof horariosLivres>[0];
+// O painel marca pra hoje e pra depois da janela do site.
+const semJanela = (config: ConfigHorarios) => ({ ...config, antecedenciaMinDias: 0, janelaDias: 3650 });
+
+/** Vagas pro painel: em vez da grade do site, encaixa uma atrás da outra nos buracos (de 15 em 15 min). */
+export function vagas(p: Horarios): Date[] {
+  const inicios = horariosLivres({ ...p, config: { ...semJanela(p.config), intervaloSlotsMin: 15 } });
+  let proxima = 0;
+  return inicios.filter((d) => {
+    if (d.getTime() < proxima) return false;
+    proxima = d.getTime() + p.duracaoMin * 60_000;
+    return true;
+  });
+}
+
+/** Quanto do expediente do dia já tem gente, de 0 a 1 (null = fechado). Vale pra dia passado também. */
+export function ocupacao(p: Omit<Horarios, "agora" | "duracaoMin">): number | null {
+  const quartos = (agendamentos: Horarios["agendamentos"]) =>
+    horariosLivres({
+      ...p,
+      agendamentos,
+      duracaoMin: 15,
+      config: { ...semJanela(p.config), intervaloSlotsMin: 15 },
+      agora: emHora(p.dia, "00:00"),
+    }).length;
+  const total = quartos([]);
+  return total ? 1 - quartos(p.agendamentos) / total : null;
+}
+
+/** Feriados do período em que a casa não abre, já como intervalos. */
+export async function feriadosFechados(db: PrismaClient, de: string, ate: string): Promise<Intervalo[]> {
+  const dias = await db.feriado.findMany({ where: { dia: { gte: de, lte: ate }, OR: [{ abre: false }, { abre: null }] } });
+  return dias.map(({ dia }) => ({ inicio: emHora(dia, "00:00"), fim: emHora(somaDias(dia, 1), "00:00") }));
 }
 
 /** Dias que o site oferece hoje: de hoje + antecedência até hoje + janela. */
@@ -100,17 +139,18 @@ export async function agendaDoProfissional(
     inicio: { lt: emHora(somaDias(dias.at(-1)!, 1), "00:00") },
     fim: { gt: emHora(dias[0], "00:00") },
   };
-  const [profissional, servico, agendamentos, bloqueios] = await Promise.all([
+  const [profissional, servico, agendamentos, bloqueios, feriados] = await Promise.all([
     db.profissional.findUniqueOrThrow({ where: { id: profissionalId } }),
     db.servico.findUniqueOrThrow({ where: { id: servicoId } }),
     db.agendamento.findMany({ where: { profissionalId, status: { in: [...STATUS_ATIVOS] }, ...periodo } }),
     db.bloqueio.findMany({ where: { OR: [{ profissionalId }, { profissionalId: null }], ...periodo } }),
+    feriadosFechados(db, dias[0], dias.at(-1)!),
   ]);
   const base = {
     duracaoMin: servico.duracaoMin,
     config,
     diasTrabalho: profissional.ativo ? profissional.diasTrabalho : [],
-    bloqueios,
+    bloqueios: [...bloqueios, ...feriados],
     agora,
   };
   const iso = (ds: Date[]) => ds.map((d) => d.toISOString());

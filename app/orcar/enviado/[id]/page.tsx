@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Header from "@/components/Header";
-import { emerson } from "@/lib/casa";
+import { zap } from "@/lib/casa";
 import { db } from "@/lib/db";
 import { mensagemOrcamento } from "@/lib/orcamento";
 import Muro from "../../../agendar/Muro";
@@ -30,12 +30,18 @@ export default function EnviadoPage({ params }: PageProps<"/orcar/enviado/[id]">
 
 async function Pronto({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const pedido = await db.pedidoTattoo.findUnique({ where: { id } });
+  const [pedido, tatuador] = await Promise.all([
+    db.pedidoTattoo.findUnique({ where: { id } }),
+    db.profissional.findFirstOrThrow({ where: { funcao: "TATUADOR", ativo: true, whatsapp: { not: null } } }),
+  ]);
   if (!pedido) notFound();
 
   const h = await headers();
   const site = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-  const whatsapp = emerson(mensagemOrcamento(pedido, pedido.fotoUrl ? `${site}/orcar/foto/${id}` : undefined));
+  const whatsapp = zap(
+    tatuador.whatsapp!,
+    mensagemOrcamento(pedido, pedido.fotoUrl ? `${site}/orcar/foto/${id}` : undefined),
+  );
 
   return (
     <div className={o.pronto}>

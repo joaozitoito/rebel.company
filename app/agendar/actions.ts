@@ -2,8 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { normalizaWhatsapp } from "@/lib/formato";
-import { agendaDoProfissional, diaLocal } from "@/lib/horarios";
+import { lerAniversario, normalizaWhatsapp } from "@/lib/formato";
+import { agendaDoProfissional, diaLocal, ehConflito } from "@/lib/horarios";
 
 async function barbeiroEServico(profissionalId: string, servicoId: string) {
   const [prof, servico] = await Promise.all([
@@ -28,18 +28,6 @@ export type PedidoInput = {
 };
 
 export type PedidoResultado = { erro: string } | { voou: true; sugestoes: string[] };
-
-function lerAniversario(bruto: string) {
-  const m = /^(\d{1,2})\/(\d{1,2})$/.exec(String(bruto).trim());
-  if (!m) return null;
-  const [dia, mes] = [Number(m[1]), Number(m[2])];
-  // 2024 é bissexto: aceita 29/02
-  const d = new Date(Date.UTC(2024, mes - 1, dia));
-  return d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia ? { dia, mes } : null;
-}
-
-// Erro da EXCLUDE constraint (23P01): outro pedido pegou o horário no mesmo instante.
-const ehConflito = (e: unknown) => /23P01|sem_sobreposicao/.test(String((e as Error)?.message) + JSON.stringify(e));
 
 /** Os 4 horários livres mais perto do escolhido, no mesmo dia, em ordem. */
 async function sugestoes(input: PedidoInput, dia: string) {
@@ -74,6 +62,7 @@ export async function pedirHorario(input: PedidoInput): Promise<PedidoResultado>
     update: {}, // cliente que já existe: os dados ficam como a casa deixou no painel
   });
 
+  const { precisaAprovacao } = await db.configCasa.findUniqueOrThrow({ where: { id: 1 } });
   let id: string;
   try {
     ({ id } = await db.agendamento.create({
@@ -83,7 +72,7 @@ export async function pedirHorario(input: PedidoInput): Promise<PedidoResultado>
         servicoId: alvos.servico.id,
         inicio,
         fim: new Date(inicio.getTime() + alvos.servico.duracaoMin * 60_000),
-        status: "PENDENTE",
+        status: precisaAprovacao ? "PENDENTE" : "CONFIRMADO",
         origem: "SITE",
         valorCentavos: alvos.servico.precoCentavos,
       },
