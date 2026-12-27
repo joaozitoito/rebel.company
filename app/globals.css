@@ -46,6 +46,19 @@ body {
   }
 }
 
+/* O plano Free da Netlify cola um selo no canto de baixo: as barras fixas do celular sobem e ele fica livre embaixo. Sem selo, nada muda. */
+:root {
+  --selo: 0px;
+}
+@media (max-width: 1023px) {
+  :root:has(#nl-badge-frame) {
+    --selo: 54px;
+  }
+  body {
+    padding-bottom: var(--selo);
+  }
+}
+
 /* Granulado leve por cima de tudo (HANDOFF: ruído SVG, ~6%) */
 body::after {
   content: "";

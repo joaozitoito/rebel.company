@@ -140,7 +140,7 @@ export default function Servicos({ casa }: { casa: Casa }) {
         </div>
 
         {/* No computador a barra gruda embaixo: dá pra salvar de qualquer altura da página. */}
-        <div className="fixed inset-x-0 bottom-[72px] z-10 flex flex-col gap-2 border-t border-linha bg-papel px-4 py-2.5 lg:sticky lg:bottom-0 lg:-mx-8 lg:flex-row lg:items-center lg:justify-end lg:gap-4 lg:px-8">
+        <div className="fixed inset-x-0 bottom-[calc(72px+var(--selo))] z-10 flex flex-col gap-2 border-t border-linha bg-papel px-4 py-2.5 lg:sticky lg:bottom-0 lg:-mx-8 lg:flex-row lg:items-center lg:justify-end lg:gap-4 lg:px-8">
           <Erro>{erro}</Erro>
           <p role="status" className="text-[13px] font-semibold empty:hidden">
             {mudou ? <span className={s.etiqueta} data-tom="espera">tem mudança sem salvar</span> : deuCerto && <span className={s.etiqueta} data-tom="ok">salvo · já tá no site</span>}

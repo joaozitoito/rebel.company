@@ -791,7 +791,7 @@
   bottom: 0;
   align-items: center;
   gap: 14px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom) + var(--selo));
   background: var(--tinta);
 }
 .carregandoPagina {

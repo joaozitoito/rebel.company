@@ -50,7 +50,7 @@ export const aviso =
 export const pilula =
   "flex min-h-11 items-center gap-1.5 rounded-2xl border border-tinta px-3 text-[13px] font-semibold aria-pressed:bg-tinta aria-pressed:text-papel aria-[current=true]:bg-tinta aria-[current=true]:text-papel lg:min-h-9";
 export const flutuante =
-  "fixed right-4 bottom-[88px] z-10 rounded-full bg-vermelho px-[22px] py-4 font-placa text-lg leading-none font-black tracking-[0.04em] text-papel shadow-[0_6px_16px_#330d0d59] lg:hidden";
+  "fixed right-4 bottom-[calc(88px+var(--selo))] z-10 rounded-full bg-vermelho px-[22px] py-4 font-placa text-lg leading-none font-black tracking-[0.04em] text-papel shadow-[0_6px_16px_#330d0d59] lg:hidden";
 export const ficha =
   "flex flex-col [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:border-t [&>div]:border-tinta/15 [&>div]:py-3 [&_dd]:text-right [&_dd]:text-sm [&_dd]:font-medium [&_dt]:shrink-0 [&_dt]:text-[13px] [&_dt]:text-tinta-suave";
 export const terminou =

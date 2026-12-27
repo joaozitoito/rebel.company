@@ -74,7 +74,7 @@ export default function Ficha(p: {
         )}
       </Caixa>
 
-      <div className="flex gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[72px] max-lg:z-10 max-lg:border-t max-lg:border-linha max-lg:bg-papel max-lg:px-4 max-lg:py-2.5">
+      <div className="flex gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(72px+var(--selo))] max-lg:z-10 max-lg:border-t max-lg:border-linha max-lg:bg-papel max-lg:px-4 max-lg:py-2.5">
         <button className={s.primario} onClick={() => abrir({ tipo: "novo", casa: p.casa, dia: hoje, cliente: c })}>Marcar horário</button>
         <a className={s.secundario} href={zap(c.whatsapp)} target="_blank" rel="noreferrer">WhatsApp</a>
       </div>

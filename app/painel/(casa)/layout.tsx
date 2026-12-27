@@ -25,7 +25,7 @@ export default function CasaLayout({ children }: { children: ReactNode }) {
         </Suspense>
       </aside>
       <main className="min-w-0">{children}</main>
-      <nav aria-label="Abas" className="fixed inset-x-0 bottom-0 z-10 flex h-[72px] bg-tinta pt-1 pb-[max(18px,env(safe-area-inset-bottom))] lg:hidden">
+      <nav aria-label="Abas" className="fixed inset-x-0 bottom-0 z-10 flex h-[calc(72px+var(--selo))] bg-tinta pt-1 pb-[calc(max(18px,env(safe-area-inset-bottom))+var(--selo))] lg:hidden">
         <ComContas itens={ABAS} abas />
       </nav>
       <Atualiza />
