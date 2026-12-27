@@ -45,6 +45,8 @@ async function Formulario() {
       agendaInicial={agenda}
       toleranciaMin={config.toleranciaMin}
       faltasParaCobrar={config.faltasParaCobrar}
+      janelaDias={config.janelaDias}
+      antecedenciaMinDias={config.antecedenciaMinDias}
     />
   );
 }

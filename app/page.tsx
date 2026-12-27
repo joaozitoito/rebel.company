@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- SVGs do Figma e fotos pequenas com filtro P&B */
 import Link from "next/link";
 import { connection } from "next/server";
-import { type CSSProperties, Fragment, type ReactNode, Suspense } from "react";
+import { cache, type CSSProperties, Fragment, type ReactNode, Suspense } from "react";
 import Header from "@/components/Header";
 import { INSTAGRAM, MAPA, WHATSAPP_CASA } from "@/lib/casa";
 import { db } from "@/lib/db";
-import { reais } from "@/lib/formato";
+import { reais, relogio } from "@/lib/formato";
 import Fundo from "./Fundo";
 import s from "./home.module.css";
 
@@ -68,10 +68,25 @@ const Texto = ({ desktop, celular }: { desktop: ReactNode; celular: ReactNode })
 
 /* ---------- Hero ---------- */
 
-// shortcut: horário fixo no texto (aqui, em Agenda e no Rodapé); quando o painel editar, ler de ConfigCasa.horarios.
+const lerConfig = cache(async () => {
+  await connection(); // horário e parcela mudam no painel: sempre os do banco
+  return db.configCasa.findUniqueOrThrow({ where: { id: 1 } });
+});
+
+/** "9h–19h" do painel (segunda vale pra semana toda); na placa, "09H – 19H". */
+const Horario = (p: { dia: 1 | 6; placa?: boolean }) => (
+  <Suspense fallback={"\u00a0"}>
+    <HorarioDoBanco {...p} />
+  </Suspense>
+);
+async function HorarioDoBanco({ dia, placa }: { dia: 1 | 6; placa?: boolean }) {
+  const [abre, fecha] = ((await lerConfig()).horarios as Record<string, [string, string]>)[dia];
+  return placa ? `${abre} – ${fecha}`.replace(/:00/g, "H").replace(/:/g, "H") : `${relogio(abre)}–${relogio(fecha)}`;
+}
+
 const HORARIOS = [
-  ["09H – 19H", "segunda a sexta", true],
-  ["09H – 18H", "sábado · dia de flash", true],
+  [<Horario key="semana" dia={1} placa />, "segunda a sexta", true],
+  [<Horario key="sabado" dia={6} placa />, "sábado · dia de flash", true],
   ["Fechado", "domingo e feriado", false],
 ] as const;
 
@@ -187,7 +202,7 @@ function Servicos() {
             </h3>
             <dl>
               <Linha nome="Orçamento" valor="pelo WhatsApp" />
-              <Linha nome="Parcela" valor="no cartão" />
+              <Linha nome="Parcela" valor={<Suspense fallback="no cartão"><Parcelas /></Suspense>} />
             </dl>
             <p className={`${s.placaNota} ${s.soDesktop}`}>* pix, dinheiro, débito ou crédito · tattoo parcela no cartão</p>
           </div>
@@ -202,13 +217,15 @@ function Servicos() {
   );
 }
 
-const Linha = ({ nome, valor }: { nome: string; valor: string }) => (
+const Linha = ({ nome, valor }: { nome: string; valor: ReactNode }) => (
   <div className={s.linha}>
     <dt>{nome}</dt>
     <i />
     <dd>{valor}</dd>
   </div>
 );
+
+const Parcelas = async () => `até ${(await lerConfig()).parcelasMax}x no cartão`;
 
 async function Precos() {
   await connection(); // preço muda no painel: sempre o do banco
@@ -439,8 +456,8 @@ function Agenda() {
         </h2>
         <p className={s.corpo}>
           <span className={s.soDesktop}>Corte com hora marcada, tattoo com conversa antes. </span>
-          Seg a sex 9h–19h<Texto desktop=", " celular=" · " />
-          sáb 9h–18h. Domingo e feriado, fechado.
+          Seg a sex <Horario dia={1} /><Texto desktop=", " celular=" · " />
+          sáb <Horario dia={6} />. Domingo e feriado, fechado.
         </p>
         <div className={s.botoes}>
           <Botao href="/agendar" cor="tinta">Agendar corte</Botao>
@@ -474,9 +491,9 @@ function Rodape() {
           <div>
             <h2>Quando</h2>
             <p>
-              Seg a sex · 9h–19h
+              Seg a sex · <Horario dia={1} />
               <br />
-              Sáb · 9h–18h
+              Sáb · <Horario dia={6} />
             </p>
           </div>
           <div>

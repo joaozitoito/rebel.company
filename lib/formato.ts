@@ -39,8 +39,17 @@ export const duracao = (min: number) =>
 export const mostraWhatsapp = (numero: string) =>
   numero.replace(/^55(\d\d)(9?)(\d{4})(\d{4})$/, (_, ddd, nove, a, b) => `(${ddd}) ${nove && "9 "}${a}-${b}`);
 
+/** "09:00" -> "9h", "14:30" -> "14h30" */
+export const relogio = (hhmm: string) => hhmm.replace(/^0/, "").replace(":", "h").replace(/h00$/, "h");
 /** ISO -> "9h", "14h30" */
-export const horaCurta = (d: string | Date) => hora(d).replace(/^0/, "").replace(":", "h").replace(/h00$/, "h");
+export const horaCurta = (d: string | Date) => relogio(hora(d));
+/** [1,2,3,4,5,6] -> "seg a sáb", [2,4] -> "ter, qui" */
+export function diasDaSemana(dias: number[]) {
+  const d = dias.toSorted();
+  return d.length > 2 && d.at(-1)! - d[0] === d.length - 1
+    ? `${SEMANA[d[0]]} a ${SEMANA[d.at(-1)!]}`
+    : d.map((x) => SEMANA[x]).join(", ") || "nenhum dia";
+}
 /** "23 a 28 de novembro", "30 de nov a 5 de dez" */
 export const deAte = (de: string, ate: string) =>
   nomeMes(de) === nomeMes(ate)

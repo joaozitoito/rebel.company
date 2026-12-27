@@ -378,6 +378,7 @@ test("feriado fica fechado no site até alguém abrir", async () => {
 });
 
 test("salvar a casa: vai tudo ou nada", async () => {
+  await db.profissional.update({ where: { id: "emerson" }, data: { whatsapp: "5553981549676" } });
   const { servicos, planos, equipe } = await dados.lerCasa();
   const config = {
     semana: ["10:00", "20:00"] as [string, string], sabado: ["09:00", "18:00"] as [string, string], almocoInicio: "12:00", almocoFim: "13:00",
@@ -388,7 +389,14 @@ test("salvar a casa: vai tudo ou nada", async () => {
   expect(await acoes.salvarCasa({ config: { ...config, semana: ["20:00", "10:00"] }, servicos: caro, planos, equipe })).toMatchObject({ ok: false });
   expect(await acoes.salvarCasa({ config, servicos: [...caro, { ...novo, precoCentavos: -1 }], planos, equipe })).toMatchObject({ ok: false });
   expect((await dados.lerCasa()).servicos.map((s) => s.precoCentavos).sort()).toEqual([5000, 8000]);
-  certo(await acoes.salvarCasa({ config, servicos: [...caro, novo], planos, equipe }));
+  const com = (funcao: string, muda: object) => equipe.map((x) => (x.funcao === funcao ? { ...x, ...muda } : x));
+  const salva = (equipe: Parameters<typeof acoes.salvarCasa>[0]["equipe"]) => acoes.salvarCasa({ config, servicos, planos, equipe });
+  expect(await salva(com("TATUADOR", { whatsapp: "" }))).toMatchObject({ ok: false, erro: expect.stringContaining("WhatsApp do tatuador") });
+  const marcado = await cria({ dia: "2026-11-26" });
+  expect(await salva(com("BARBEIRO", { ativo: false }))).toMatchObject({ ok: false, erro: expect.stringContaining("ainda tem 1 na agenda") });
+  await db.agendamento.delete({ where: { id: marcado.id } });
+  const salvo = certo(await acoes.salvarCasa({ config, servicos: [...caro, novo], planos, equipe }));
+  expect(salvo.servicos.every((x) => x.id)).toBe(true);
   const depois = await dados.lerCasa();
   expect(depois.servicos.map((s) => s.precoCentavos).sort()).toEqual([1500, 6000, 6000]);
   expect(depois.config).toMatchObject({ janelaDias: 20, whatsappCasa: "5553981028496", horarios: { 3: ["10:00", "20:00"] } });

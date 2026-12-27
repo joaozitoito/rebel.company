@@ -42,10 +42,9 @@ async function main() {
     { nome: "Guizzy", funcao: "BARBEIRO", instagram: "@guizzybarber", whatsapp: null, diasTrabalho: SEG_A_SAB },
     { nome: "Emerson", funcao: "TATUADOR", instagram: null, whatsapp: "5553981549676", diasTrabalho: SEG_A_SAB },
   ] as const;
-  for (const p of equipe) {
-    const dados = { ...p, diasTrabalho: [...p.diasTrabalho] };
-    await db.profissional.upsert({ where: { nome: p.nome }, create: dados, update: {} });
-  }
+  // Só na tabela vazia: a casa pode ter trocado o nome no painel, e o seed criaria de novo.
+  if (!(await db.profissional.count()))
+    for (const p of equipe) await db.profissional.create({ data: { ...p, diasTrabalho: [...p.diasTrabalho] } });
 
   const servicos = [
     { nome: "Corte", duracaoMin: 45, precoCentavos: 5000 },
@@ -53,14 +52,14 @@ async function main() {
     { nome: "Corte + barba", duracaoMin: 60, precoCentavos: 8000 },
     { nome: "Sobrancelha", duracaoMin: 10, precoCentavos: 1500 },
   ];
-  for (const s of servicos) await db.servico.upsert({ where: { nome: s.nome }, create: s, update: {} });
+  if (!(await db.servico.count())) for (const s of servicos) await db.servico.create({ data: s });
 
   const planos = [
     { nome: "2 cortes", inclui: "2 cortes por mês", cortes: 2, precoCentavos: 8990 },
     { nome: "4 cortes", inclui: "4 cortes por mês", cortes: 4, precoCentavos: 15990 },
     { nome: "4 cortes + barba", inclui: "4 cortes + barba por mês", cortes: 4, precoCentavos: 29990 },
   ];
-  for (const p of planos) await db.plano.upsert({ where: { nome: p.nome }, create: p, update: {} });
+  if (!(await db.plano.count())) for (const p of planos) await db.plano.create({ data: p });
 
   for (const [dia, nome] of Object.entries(FERIADOS))
     await db.feriado.upsert({ where: { dia }, create: { dia, nome }, update: { nome } });

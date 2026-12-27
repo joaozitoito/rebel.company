@@ -12,7 +12,7 @@ const TOPICOS = [
   ],
   [
     "Pra que serve",
-    "Confirmar e lembrar teu horário pelo WhatsApp, avisar se algo mudar e, se tu quiser, mandar um alô no teu aniversário. A gente também conta as faltas sem aviso, por causa da regra das duas faltas.",
+    "Confirmar e lembrar teu horário pelo WhatsApp, avisar se algo mudar e, se tu quiser, mandar um alô no teu aniversário. A gente também conta as faltas sem aviso, por causa da regra das faltas.",
   ],
   [
     "Com quem a gente divide",

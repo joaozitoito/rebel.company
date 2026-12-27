@@ -23,6 +23,8 @@ export default function AgendarForm(props: {
   agendaInicial: DiaAgenda[];
   toleranciaMin: number;
   faltasParaCobrar: number;
+  janelaDias: number;
+  antecedenciaMinDias: number;
 }) {
   const { servicos, barbeiros } = props;
   const [servicoId, setServicoId] = useState(servicos[0]?.id);
@@ -150,7 +152,7 @@ export default function AgendarForm(props: {
             <button type="button" className={s.linkCal} aria-expanded={calendario} onClick={() => setCalendario(!calendario)}>
               {calendario ? <span className={s.fecharCal}>– fechar calendário</span> : "+ precisa de mais tempo? ver calendário"}
             </button>
-            {calendario && <Calendario agenda={agenda} dia={dia} onEscolher={setDia} />}
+            {calendario && <Calendario agenda={agenda} dia={dia} onEscolher={setDia} janela={props.janelaDias} antes={props.antecedenciaMinDias} />}
 
             <Horarios diaAtual={diaAtual} inicio={inicio} onEscolher={setInicio} />
           </fieldset>
@@ -297,7 +299,7 @@ function BotaoDia(p: { d: DiaAgenda; selecionado: boolean; onEscolher: () => voi
   );
 }
 
-function Calendario({ agenda, dia, onEscolher }: { agenda: DiaAgenda[]; dia: string | null; onEscolher: (d: string) => void }) {
+function Calendario({ agenda, dia, onEscolher, ...regra }: { agenda: DiaAgenda[]; dia: string | null; onEscolher: (d: string) => void; janela: number; antes: number }) {
   if (agenda.length === 0) return null;
   // Começa na segunda da semana do 1º dia; buracos antes/depois da janela ficam apagados.
   const antes = (new Date(`${agenda[0].dia}T12:00:00Z`).getUTCDay() + 6) % 7;
@@ -325,7 +327,9 @@ function Calendario({ agenda, dia, onEscolher }: { agenda: DiaAgenda[]; dia: str
           <span key={`d${i}`} className={s.calVazio} />
         ))}
       </div>
-      <p className={s.calLegenda}>agenda abre até 30 dias · marca com 1 dia de antecedência · domingo fechado · riscado = lotado</p>
+      <p className={s.calLegenda}>
+        agenda abre até {regra.janela} dias · {regra.antes ? `marca com ${regra.antes} ${regra.antes === 1 ? "dia" : "dias"} de antecedência` : "dá pra marcar pro mesmo dia"} · domingo fechado · riscado = lotado
+      </p>
     </div>
   );
 }

@@ -56,7 +56,7 @@ function lerConfigNova(c: EdicaoCasa["config"]) {
     faltasParaCobrar: lerInteiro(c.faltasParaCobrar, 1, 20, "Faltas antes de cobrar"),
     precisaAprovacao: c.precisaAprovacao === true,
     sinalCentavos: c.sinalCentavos === null ? null : lerCentavos(c.sinalCentavos, "Sinal em centavos"),
-    parcelasMax: lerInteiro(c.parcelasMax, 1, 12, "Parcelas"),
+    parcelasMax: lerInteiro(c.parcelasMax, 2, 12, "Parcelas"),
   };
 }
 
@@ -95,6 +95,17 @@ export async function salvarCasa(p: EdicaoCasa) {
   for (const lista of [servicos, planos, equipe])
     if (new Set(lista.map((x) => x.dados.nome)).size < lista.length) throw new Recusa("Tem dois com o mesmo nome.");
 
+  if (!equipe.some(({ dados: x }) => x.ativo && x.funcao === "TATUADOR" && x.whatsapp))
+    throw new Recusa("Os orçamentos do site vão pro WhatsApp do tatuador: deixa um ativo, com o número preenchido.");
+  const agora = new Date();
+  for (const { id, dados } of equipe) {
+    if (!id || dados.ativo) continue;
+    // Quem sai da equipe some da agenda, e os clientes marcados sumiriam junto.
+    const marcados = await marcadosEm(String(id), { inicio: agora, fim: emHora(somaDias(diaLocal(agora), 730), "00:00") });
+    if (marcados.length) throw new Recusa(`${dados.nome} ainda tem ${marcados.length} na agenda. Remarca antes de desligar.`);
+  }
+
+  // shortcut: quem salva por último ganha; se duas pessoas passarem a editar juntas, conferir a versão antes.
   await db.$transaction(async (tx) => {
     await tx.configCasa.update({ where: { id: 1 }, data: config });
     for (const { id, dados } of servicos)
@@ -104,6 +115,7 @@ export async function salvarCasa(p: EdicaoCasa) {
     for (const { id, dados } of equipe)
       await (id ? tx.profissional.update({ where: { id: String(id) }, data: dados }) : tx.profissional.create({ data: dados }));
   });
+  return casa();
 }
 
 export type NovoBloqueio = {

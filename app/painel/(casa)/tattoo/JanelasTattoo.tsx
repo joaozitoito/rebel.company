@@ -96,7 +96,7 @@ function Valor({ rotulo, ...p }: { rotulo: string; valor: string; mudar: (v: str
     </label>
   );
 }
-const centavos = (v: string) => Math.round(Number(v) * 100);
+export const centavos = (v: string) => Math.round(Number(v) * 100);
 
 const DURACOES = [60, 120, 180, 240, 300, 360, 480].map((m) => [String(m), duracao(m)] as const);
 const opcoes = (xs: string[]) => xs.map((x) => [x, x] as const);
