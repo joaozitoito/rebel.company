@@ -1,4 +1,4 @@
-import { somaDias } from "@/lib/horarios";
+import { diaLocal, somaDias } from "@/lib/horarios";
 
 // Formatos de tela. Tudo no horário de Pelotas, igual no servidor e no navegador.
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -38,6 +38,22 @@ export const duracao = (min: number) =>
 /** "5553981028496" -> "(53) 9 8102-8496" */
 export const mostraWhatsapp = (numero: string) =>
   numero.replace(/^55(\d\d)(9?)(\d{4})(\d{4})$/, (_, ddd, nove, a, b) => `(${ddd}) ${nove && "9 "}${a}-${b}`);
+
+/** ISO -> "9h", "14h30" */
+export const horaCurta = (d: string | Date) => hora(d).replace(/^0/, "").replace(":", "h").replace(/h00$/, "h");
+/** "23 a 28 de novembro", "30 de nov a 5 de dez" */
+export const deAte = (de: string, ate: string) =>
+  nomeMes(de) === nomeMes(ate)
+    ? `${numeroDia(de)} a ${numeroDia(ate)} de ${nomeMes(ate)}`
+    : `${numeroDia(de)} de ${nomeMes(de).slice(0, 3)} a ${numeroDia(ate)} de ${nomeMes(ate).slice(0, 3)}`;
+/** "agora", "há 12 min", "há 2 h", "ontem", "há 5 dias" */
+export function haQuanto(d: Date, agora: Date) {
+  const min = Math.floor((+agora - +d) / 60_000);
+  const dias = Math.round((Date.parse(diaLocal(agora)) - Date.parse(diaLocal(d))) / 86_400_000);
+  if (min < 1) return "agora";
+  if (min < 60) return `há ${min} min`;
+  return dias < 1 ? `há ${Math.floor(min / 60)} h` : dias === 1 ? "ontem" : `há ${dias} dias`;
+}
 
 /** "07/09" -> { dia: 7, mes: 9 } */
 export function lerAniversario(bruto: string) {

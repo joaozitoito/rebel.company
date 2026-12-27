@@ -17,7 +17,7 @@ type Dia = Awaited<ReturnType<typeof lerAgendaDoDia>>;
 type NoDia = Dia["agendamentos"][number];
 export type Agendado = Omit<NoDia, "plano"> & { plano?: NoDia["plano"] };
 /** O que "Novo horário" precisa saber da casa. */
-type Casa = Pick<Dia, "barbeiros" | "servicos">;
+type Casa = Record<"barbeiros" | "servicos", { id: string; nome: string }[]>;
 
 export type Aberta =
   | { tipo: "novo"; casa: Casa; dia: string; profissionalId?: string; hora?: string }
@@ -72,7 +72,7 @@ export default function Janelas(p: { aberta: Aberta | null; abrir: (a: Aberta | 
   return <Detalhe {...base} {...x} agora={p.agora} abrir={p.abrir} />;
 }
 
-function Janela(p: { titulo: string; sub: string; fechar: () => void; children: ReactNode }) {
+export function Janela(p: { titulo: string; sub: string; fechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => ref.current?.showModal(), []);
@@ -92,7 +92,7 @@ function Janela(p: { titulo: string; sub: string; fechar: () => void; children: 
   );
 }
 
-function Opcoes<T extends string>(p: {
+export function Opcoes<T extends string>(p: {
   rotulo: string;
   opcoes: readonly (readonly [valor: T, texto: string])[];
   valor: T | null | undefined;
@@ -172,20 +172,15 @@ function Quando(p: {
 type Achado = { id: string; nome: string; whatsapp: string; visitas: number };
 const visitas = (n: number) => (n === 1 ? "1 visita" : `${n} visitas`);
 
-function Novo(p: { casa: Casa; dia: string; hoje: string; profissionalId?: string; hora?: string; fechar: () => void }) {
-  const { barbeiros, servicos } = p.casa;
-  const [busca, setBusca] = useState("");
-  const [cliente, setCliente] = useState<{ id: string } | "novo" | null>(null);
-  const [whatsapp, setWhatsapp] = useState("");
-  const [achados, setAchados] = useState<Achado[]>([]);
-  const [servicoId, setServicoId] = useState(servicos[0]?.id);
-  const [profissionalId, setProfissionalId] = useState(p.profissionalId ?? barbeiros[0]?.id);
-  const [quando, setQuando] = useState({ dia: p.dia < p.hoje ? p.hoje : p.dia, hora: p.hora ?? "" });
-  const [origem, setOrigem] = useState<"WHATSAPP" | "LIGOU" | "PRESENCIAL">("WHATSAPP");
-  const [avisar, setAvisar] = useState(true);
-  const [falta, setFalta] = useState("");
-  const { rodar, rodando, erro } = useAcao(p.fechar);
+/** Cliente da lista ou um novo, do jeito que a pessoa vai preenchendo. */
+type Quem = { busca: string; cliente: { id: string } | "novo" | null; whatsapp: string };
+export const NINGUEM: Quem = { busca: "", cliente: null, whatsapp: "" };
+export const FALTA_CLIENTE = "Escolhe o cliente na lista ou cadastra um novo.";
+export const quemE = ({ busca, cliente, whatsapp }: Quem) => (cliente === "novo" ? { nome: busca.trim(), whatsapp } : cliente);
 
+export function CampoCliente({ quem, mudar }: { quem: Quem; mudar: (q: Quem) => void }) {
+  const { busca, cliente, whatsapp } = quem;
+  const [achados, setAchados] = useState<Achado[]>([]);
   const nome = busca.trim();
   const procurando = !cliente && nome.length >= 2;
   useEffect(() => {
@@ -201,6 +196,73 @@ function Novo(p: { casa: Casa; dia: string; hoje: string; profissionalId?: strin
     };
   }, [procurando, nome]);
 
+  return (
+    <>
+      <div className={s.campo}>
+        <label htmlFor="cliente" className={s.rotulo}>
+          Cliente
+        </label>
+        <input
+          id="cliente"
+          autoFocus
+          autoComplete="off"
+          required
+          placeholder="nome ou WhatsApp"
+          className={s.entrada}
+          value={busca}
+          onChange={(e) => {
+            mudar({ ...quem, busca: e.target.value, cliente: null });
+          }}
+        />
+        {procurando && (
+          <div className="flex flex-col bg-fita text-[13px] text-tinta-suave lg:border lg:border-tinta lg:bg-papel [&>button]:min-h-11 [&>button]:px-3.5 [&>button]:py-2 [&>button]:text-left [&>button:hover]:bg-fita [&_b]:mr-1.5 [&_b]:text-sm [&_b]:font-semibold [&_b]:text-tinta">
+            {achados.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => {
+                  mudar({ ...quem, busca: c.nome, cliente: { id: c.id } });
+                }}
+              >
+                <b>{c.nome}</b> {mostraWhatsapp(c.whatsapp)} · {visitas(c.visitas)}
+              </button>
+            ))}
+            <button type="button" className="text-sm font-semibold text-vermelho" onClick={() => mudar({ ...quem, cliente: "novo" })}>
+              + Cadastrar “{nome}” como cliente novo
+            </button>
+          </div>
+        )}
+      </div>
+      {cliente === "novo" && (
+        <label className={s.campo}>
+          <span className={s.rotulo}>WhatsApp do cliente novo</span>
+          <input
+            type="tel"
+            autoFocus
+            required
+            autoComplete="off"
+            placeholder="(53) 9 ____-____"
+            className={s.entrada}
+            value={whatsapp}
+            onChange={(e) => mudar({ ...quem, whatsapp: e.target.value })}
+          />
+        </label>
+      )}
+    </>
+  );
+}
+
+function Novo(p: { casa: Casa; dia: string; hoje: string; profissionalId?: string; hora?: string; fechar: () => void }) {
+  const { barbeiros, servicos } = p.casa;
+  const [quem, setQuem] = useState(NINGUEM);
+  const [servicoId, setServicoId] = useState(servicos[0]?.id);
+  const [profissionalId, setProfissionalId] = useState(p.profissionalId ?? barbeiros[0]?.id);
+  const [quando, setQuando] = useState({ dia: p.dia < p.hoje ? p.hoje : p.dia, hora: p.hora ?? "" });
+  const [origem, setOrigem] = useState<"WHATSAPP" | "LIGOU" | "PRESENCIAL">("WHATSAPP");
+  const [avisar, setAvisar] = useState(true);
+  const [falta, setFalta] = useState("");
+  const { rodar, rodando, erro } = useAcao(p.fechar);
+
   const profissional = barbeiros.find((b) => b.id === profissionalId);
   return (
     <Janela titulo="Novo horário" sub="pra quem chamou no WhatsApp, ligou ou passou na frente" fechar={p.fechar}>
@@ -208,12 +270,13 @@ function Novo(p: { casa: Casa; dia: string; hoje: string; profissionalId?: strin
         className={s.janelaCorpo}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!cliente) return setFalta("Escolhe o cliente na lista ou cadastra um novo.");
+          const cliente = quemE(quem);
+          if (!cliente) return setFalta(FALTA_CLIENTE);
           setFalta("");
           rodar(
             () =>
               marcar({
-                cliente: cliente === "novo" ? { nome, whatsapp } : cliente,
+                cliente,
                 servicoId,
                 profissionalId,
                 ...quando,
@@ -223,58 +286,7 @@ function Novo(p: { casa: Casa; dia: string; hoje: string; profissionalId?: strin
           );
         }}
       >
-        <div className={s.campo}>
-          <label htmlFor="cliente" className={s.rotulo}>
-            Cliente
-          </label>
-          <input
-            id="cliente"
-            autoFocus
-            autoComplete="off"
-            required
-            placeholder="nome ou WhatsApp"
-            className={s.entrada}
-            value={busca}
-            onChange={(e) => {
-              setBusca(e.target.value);
-              setCliente(null);
-            }}
-          />
-          {procurando && (
-            <div className="flex flex-col bg-fita text-[13px] text-tinta-suave lg:border lg:border-tinta lg:bg-papel [&>button]:min-h-11 [&>button]:px-3.5 [&>button]:py-2 [&>button]:text-left [&>button:hover]:bg-fita [&_b]:mr-1.5 [&_b]:text-sm [&_b]:font-semibold [&_b]:text-tinta">
-              {achados.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => {
-                    setBusca(c.nome);
-                    setCliente({ id: c.id });
-                  }}
-                >
-                  <b>{c.nome}</b> {mostraWhatsapp(c.whatsapp)} · {visitas(c.visitas)}
-                </button>
-              ))}
-              <button type="button" className="text-sm font-semibold text-vermelho" onClick={() => setCliente("novo")}>
-                + Cadastrar “{nome}” como cliente novo
-              </button>
-            </div>
-          )}
-        </div>
-        {cliente === "novo" && (
-          <label className={s.campo}>
-            <span className={s.rotulo}>WhatsApp do cliente novo</span>
-            <input
-              type="tel"
-              autoFocus
-              required
-              autoComplete="off"
-              placeholder="(53) 9 ____-____"
-              className={s.entrada}
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-            />
-          </label>
-        )}
+        <CampoCliente quem={quem} mudar={setQuem} />
         <Opcoes rotulo="Serviço" opcoes={servicos.map((x) => [x.id, x.nome] as const)} valor={servicoId} escolher={setServicoId} />
         {barbeiros.length > 1 && (
           <Opcoes rotulo="Com quem" opcoes={barbeiros.map((b) => [b.id, b.nome] as const)} valor={profissionalId} escolher={setProfissionalId} />
@@ -403,7 +415,7 @@ function Recusar({ a, hoje, fechar }: { a: Agendado; hoje: string; fechar: () =>
   );
 }
 
-const PAGOU = { PIX: "Pix", DINHEIRO: "Dinheiro", DEBITO: "Débito", CREDITO: "Crédito", PLANO: "Plano" } as const;
+export const PAGOU = { PIX: "Pix", DINHEIRO: "Dinheiro", DEBITO: "Débito", CREDITO: "Crédito", PLANO: "Plano" } as const;
 const STATUS: Record<string, string> = {
   PENDENTE: "pra aprovar",
   CONFIRMADO: "confirmado",
@@ -452,12 +464,16 @@ function Detalhe(p: {
           )}
           {a.cliente.faltas > 0 && <span className={s.etiqueta}>{a.cliente.faltas === 1 ? "1 falta" : `${a.cliente.faltas} faltas`}</span>}
         </div>
-        <dl className="flex flex-col [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:border-t [&>div]:border-tinta/15 [&>div]:py-3 [&_dd]:text-right [&_dd]:text-sm [&_dd]:font-medium [&_dt]:text-[13px] [&_dt]:text-tinta-suave">
+        <dl className={s.ficha}>
           <div>
             <dt>Serviço</dt>
             <dd>
               {a.servico.nome} · {valor}
             </dd>
+          </div>
+          <div>
+            <dt>Forma de pagamento</dt>
+            <dd>{a.formaPagamento ? PAGOU[a.formaPagamento] : a.plano ? "corte do plano" : "a definir quando concluir"}</dd>
           </div>
           <div>
             <dt>WhatsApp</dt>
@@ -472,7 +488,7 @@ function Detalhe(p: {
         </dl>
 
         {((a.status === "CONFIRMADO" && comecou) || feito) && (
-          <div className="flex flex-col gap-3 border border-tinta bg-papel-claro p-3.5 lg:bg-papel [&>h3]:font-placa [&>h3]:text-xl [&>h3]:leading-none [&>h3]:font-black [&>h3]:uppercase lg:[&>h3]:font-[inherit] lg:[&>h3]:text-sm lg:[&>h3]:font-semibold lg:[&>h3]:normal-case">
+          <div className={s.terminou}>
             <h3>{feito ? "Concluído. Mudar o pagamento?" : "Terminou? Marque como concluído"}</h3>
             <Opcoes rotulo="Como pagou" opcoes={formas} valor={pagamento} escolher={setPagamento} />
             <button type="button" className={s.primario} disabled={rodando} onClick={() => rodar(() => concluir(a.id, pagamento))}>

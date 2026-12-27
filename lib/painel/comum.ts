@@ -11,7 +11,7 @@ export const MUDOU = "Isso já mudou em outra tela. Atualiza e tenta de novo.";
 export function lerDia(bruto: unknown) {
   const dia = String(bruto);
   const d = new Date(`${dia}T12:00:00Z`);
-  if (!/^\d{4}-\d\d-\d\d$/.test(dia) || Number.isNaN(+d) || d.toISOString().slice(0, 10) !== dia)
+  if (!/^20\d\d-\d\d-\d\d$/.test(dia) || Number.isNaN(+d) || d.toISOString().slice(0, 10) !== dia)
     throw new Recusa("Escolhe um dia válido.");
   return dia;
 }
@@ -21,6 +21,14 @@ export function lerHora(bruto: unknown) {
 }
 export function lerMes(bruto: unknown) {
   return lerDia(`${bruto}-01`).slice(0, 7);
+}
+/** Dia ou mês do endereço da página. Endereço torto = null, e a tela abre em hoje. */
+export function doEndereco(ler: (bruto: unknown) => string, bruto: unknown) {
+  try {
+    return ler(bruto);
+  } catch {
+    return null;
+  }
 }
 export function lerInteiro(bruto: unknown, min: number, max: number, campo: string) {
   if (typeof bruto !== "number" || !Number.isInteger(bruto) || bruto < min || bruto > max)

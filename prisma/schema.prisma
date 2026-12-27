@@ -167,6 +167,24 @@ model PedidoTattoo {
   criadoEm       DateTime           @default(now())
   sessoesTotal   Int                @default(1) // "sessão 3 de 4"
   sessoes        SessaoTattoo[]
+  imagens        ImagemTattoo[]
+}
+
+enum TipoImagem {
+  REFERENCIA
+  ARTE // o desenho que vai pra pele
+}
+
+// O que a casa anexa no trabalho. A foto que o cliente mandou pelo site fica em PedidoTattoo.fotoUrl.
+model ImagemTattoo {
+  id       String       @id @default(cuid())
+  pedidoId String
+  pedido   PedidoTattoo @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  tipo     TipoImagem
+  jpeg     Bytes
+  criadoEm DateTime     @default(now())
+
+  @@index([pedidoId])
 }
 
 // "Sem duas sessões sobrepostas" também é EXCLUDE constraint: migrations/2_painel

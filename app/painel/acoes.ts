@@ -57,6 +57,8 @@ export const remarcarSessao = acao(painelTattoo.remarcarSessao);
 export const sinalPago = acao(painelTattoo.sinalPago);
 export const concluirSessao = acao(painelTattoo.concluirSessao);
 export const cancelarSessao = acao(painelTattoo.cancelarSessao);
+export const anexarImagem = acao(painelTattoo.anexarImagem);
+export const tirarImagem = acao(painelTattoo.tirarImagem);
 
 export const buscarClientes = acao(clientes.listarClientes, { le: true });
 export const salvarCliente = acao(clientes.salvarCliente);

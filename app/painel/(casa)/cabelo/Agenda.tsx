@@ -7,6 +7,7 @@ import { somaDias } from "@/lib/horarios";
 import type { lerAgendaDoDia } from "@/lib/painel/dados";
 import Janelas, { type Aberta } from "../Janelas";
 import Pedidos, { type Pendente } from "../Pedidos";
+import Seta from "../Seta";
 import { caixa, juntaDia, type Linha } from "./dia";
 import * as s from "../../ui";
 
@@ -67,12 +68,12 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
         <Semana dia={dia} hoje={hoje} domingo={!!config.horarios[0]} />
         <div className="flex flex-wrap items-center justify-between gap-3 max-lg:hidden">
           <div className="flex items-center gap-3">
-            <Seta para={somaDias(dia, -1)} rotulo="Dia anterior">‹</Seta>
+            <Seta href={irPara(somaDias(dia, -1))} rotulo="Dia anterior">‹</Seta>
             <h2 className="font-placa text-[26px] leading-none font-black tracking-[0.02em] uppercase">
               {semanaLonga(dia)}, {numeroDia(dia)} de {nomeMes(dia)}
             </h2>
-            <Seta para={somaDias(dia, 1)} rotulo="Próximo dia">›</Seta>
-            <Seta para={hoje} rotulo="Hoje">Hoje</Seta>
+            <Seta href={irPara(somaDias(dia, 1))} rotulo="Próximo dia">›</Seta>
+            <Seta href={irPara(hoje)} rotulo="Hoje">Hoje</Seta>
           </div>
           <button className={`${s.primario} !w-auto`} onClick={() => novo()}>
             + Novo horário
@@ -109,7 +110,7 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
         <Grade {...{ dia, colunas, agora, expediente, ver, novo }} hoje={hoje} />
       </div>
 
-      <aside className="hidden flex-col gap-[22px] border-l border-tinta bg-papel-escuro px-6 py-7 xl:-mt-[106px] xl:flex">
+      <aside className={s.lateral}>
         <h2 className="flex items-center gap-2 font-placa text-[22px] leading-none font-black tracking-[0.02em] uppercase">
           Esperando aprovação
           {n > 0 && <span className="rounded-full bg-vermelho px-[7px] py-1 font-sans text-xs text-papel">{n}</span>}
@@ -119,7 +120,7 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
         </p>
         <Pedidos pendentes={p.pendentes} agora={agora} hoje={hoje} />
         <h2 className="pt-2 font-placa text-[22px] leading-none font-black tracking-[0.02em] uppercase">Resumo do dia</h2>
-        <dl className="-mt-3 text-[13px] text-tinta-suave [&_dd]:text-[15px] [&_dd]:font-bold [&_dd]:text-tinta [&>div]:flex [&>div]:justify-between [&>div]:border-t [&>div]:border-tinta [&>div]:pt-2 [&>div]:pb-4">
+        <dl className={s.numeros}>
           <div><dt>horários marcados</dt><dd>{resumo.marcados}</dd></div>
           <div><dt>pendentes</dt><dd>{resumo.pendentes}</dd></div>
           <div><dt>livres</dt><dd>{resumo.livres}</dd></div>
@@ -135,21 +136,13 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
       </aside>
 
       <button
-        className="fixed right-4 bottom-[88px] z-10 rounded-full bg-vermelho px-[22px] py-4 font-placa text-lg leading-none font-black tracking-[0.04em] text-papel shadow-[0_6px_16px_#330d0d59] lg:hidden"
+        className={s.flutuante}
         onClick={() => novo()}
       >
         + MARCAR
       </button>
       <Janelas aberta={aberta} abrir={abrir} agora={agora} hoje={hoje} />
     </div>
-  );
-}
-
-function Seta({ para, rotulo, children }: { para: string; rotulo: string; children: string }) {
-  return (
-    <Link href={irPara(para)} aria-label={rotulo} className={`${s.secundario} !w-auto`}>
-      {children}
-    </Link>
   );
 }
 

@@ -252,6 +252,34 @@ test("plano: a venda entra no faturado e os cortes saem numerados, sem zerar no 
   certo(await acoes.desfazerVenda(certo(await acoes.venderPlano("caio", "p2", "PIX")).id));
 });
 
+test("tattoo: referência e arte ficam no trabalho; arquivo que não é foto, não", async () => {
+  const s = certo(await acoes.marcarSessao({ ...sessaoNova, pedido }));
+  const { pedidoId } = await db.sessaoTattoo.findUniqueOrThrow({ where: { id: s.id } });
+  const foto = (...bytes: number[]) => {
+    const fd = new FormData();
+    fd.set("foto", new File([new Uint8Array(bytes)], "x.jpg"));
+    return fd;
+  };
+  const jpeg = [0xff, 0xd8, 0xff, 1];
+  expect(await acoes.anexarImagem(pedidoId, "ARTE", foto(1, 2, 3))).toMatchObject({ ok: false });
+  expect(await acoes.anexarImagem("nada", "ARTE", foto(...jpeg))).toMatchObject({ ok: false });
+  certo(await acoes.anexarImagem(pedidoId, "REFERENCIA", foto(...jpeg)));
+  certo(await acoes.anexarImagem(pedidoId, "ARTE", foto(...jpeg)));
+  const { imagens, foto: doCliente } = (await dados.lerSemanaDeTattoo("2026-11-26")).dias[3].sessoes[0].pedido;
+  expect([imagens.map((i) => i.tipo), doCliente]).toEqual([["REFERENCIA", "ARTE"], null]);
+  expect([...(await dados.lerImagemTattoo(imagens[1].id))!]).toEqual(jpeg);
+  certo(await acoes.tirarImagem(imagens[1].id));
+  expect(await dados.lerImagemTattoo(imagens[1].id)).toBeNull();
+});
+
+test("tattoo: cobrança do sinal fala da sessão que está sem sinal", async () => {
+  const s = certo(await acoes.marcarSessao({ ...sessaoNova, pedido, sinalPago: true }));
+  const { pedidoId } = await db.sessaoTattoo.findUniqueOrThrow({ where: { id: s.id } });
+  certo(await acoes.marcarSessao({ ...sessaoNova, dia: "2026-12-03", pedidoId, sessoesTotal: 2 }));
+  const [p] = (await dados.lerOrcamentos()).find((c) => c.status === "ESPERANDO_SINAL")!.pedidos;
+  expect(decodeURIComponent(p.whatsapp)).toContain("quinta, 03/12");
+});
+
 test("tattoo: do orçamento ao concluído", async () => {
   const p = await db.pedidoTattoo.create({
     data: { clienteId: "pedro", ideia: "Fine line", localCorpo: "Costela", tamanho: "até 12 cm", colorida: false, primeiraTattoo: true, fotoUrl: "data:image/jpeg;base64,AA" },

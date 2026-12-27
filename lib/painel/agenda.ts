@@ -105,13 +105,19 @@ export async function agendaDoMes(bruto: string) {
   const dias: string[] = [];
   for (let d = somaDias(primeiro, -semana); d.slice(0, 7) <= mes || dias.length % 7; d = somaDias(d, 1)) dias.push(d);
 
-  const [a, sessoes, feriados] = await Promise.all([
+  const [a, sessoes, feriados, servicos, tatuadores] = await Promise.all([
     carrega(dias[0], dias.at(-1)!),
     db.sessaoTattoo.findMany({ where: encosta(periodo(dias[0], dias.at(-1)!)), orderBy: { inicio: "asc" } }),
     db.feriado.findMany({ where: { dia: { gte: dias[0], lte: dias.at(-1)! } } }),
+    db.servico.findMany({ orderBy: { id: "asc" } }),
+    db.profissional.findMany({ where: { funcao: "TATUADOR", ativo: true }, orderBy: { nome: "asc" } }),
   ]);
   return {
     mes,
+    barbeiros: a.barbeiros,
+    servicos,
+    tatuadores,
+    janelaDias: a.config.janelaDias,
     abertaAte: somaDias(diaLocal(new Date()), a.config.janelaDias),
     dias: dias.map((dia) => {
       const doDia = a.agendamentos.filter((x) => diaLocal(x.inicio) === dia);
@@ -120,7 +126,7 @@ export async function agendaDoMes(bruto: string) {
         feriado: feriados.find((f) => f.dia === dia) ?? null,
         atendimentos: doDia.filter((x) => x.status !== "FALTOU").length,
         pendentes: doDia.filter((x) => x.status === "PENDENTE").length,
-        tattoos: sessoes.filter((x) => diaLocal(x.inicio) === dia).map((x) => x.inicio),
+        tattoos: sessoes.filter((x) => diaLocal(x.inicio) === dia).map((x) => ({ id: x.id, inicio: x.inicio })),
         // ocupacao null = não abre
         barbeiros: a.barbeiros.map((b) => ({
           id: b.id,

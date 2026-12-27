@@ -19,6 +19,7 @@ export const lerAgendaDoDia = protegido(agenda.agendaDoDia);
 export const lerAgendaDoMes = protegido(agenda.agendaDoMes);
 export const lerSemanaDeTattoo = protegido(tattoo.semanaDeTattoo);
 export const lerOrcamentos = protegido(tattoo.orcamentos);
+export const lerImagemTattoo = protegido(tattoo.imagemTattoo);
 export const lerClientes = protegido(clientes.listarClientes);
 export const lerFicha = protegido(clientes.fichaDoCliente);
 export const lerCasa = protegido(casa.casa);

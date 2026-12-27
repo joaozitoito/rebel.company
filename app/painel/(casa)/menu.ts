@@ -2,9 +2,9 @@
 export type Item = { rotulo: string; href: string; aba?: string; conta?: "cabelo" | "tattoo"; pronta: boolean };
 
 export const AGENDA: Item[] = [
-  { rotulo: "Visão do mês", aba: "Mês", href: "/painel/mes", pronta: false },
+  { rotulo: "Visão do mês", aba: "Mês", href: "/painel/mes", pronta: true },
   { rotulo: "Cabelo · dia a dia", aba: "Cabelo", href: "/painel/cabelo", conta: "cabelo", pronta: true },
-  { rotulo: "Tatuagem · semana", aba: "Tattoo", href: "/painel/tattoo", conta: "tattoo", pronta: false },
+  { rotulo: "Tatuagem · semana", aba: "Tattoo", href: "/painel/tattoo", conta: "tattoo", pronta: true },
 ];
 export const CASA: Item[] = [
   { rotulo: "Clientes", href: "/painel/clientes", pronta: false },

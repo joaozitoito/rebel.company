@@ -2,28 +2,11 @@
 /* eslint-disable @next/next/no-img-element -- SVGs do Figma e prévia local da foto */
 
 import { type FormEvent, useRef, useState, useTransition } from "react";
-import { CORES, FOTO_MAX, LOCAIS, TAMANHOS, VEZES } from "@/lib/orcamento";
+import { encolher } from "@/lib/foto";
+import { CORES, LOCAIS, TAMANHOS, VEZES } from "@/lib/orcamento";
 import s from "../agendar/agendar.module.css";
 import { pedirOrcamento } from "./actions";
 import o from "./orcar.module.css";
-
-/** Foto do celular (vários MB) -> JPEG de até 1280px. Fundo branco pra print com transparência. */
-async function encolher(arquivo: File) {
-  const img = await createImageBitmap(arquivo);
-  const escala = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(img.width * escala));
-  canvas.height = Math.max(1, Math.round(img.height * escala));
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  for (const qualidade of [0.8, 0.5]) {
-    const jpeg = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", qualidade));
-    if (jpeg && jpeg.size <= FOTO_MAX) return jpeg;
-  }
-  throw new Error("foto grande demais");
-}
 
 export default function OrcarForm() {
   const [foto, setFoto] = useState<{ jpeg: Blob; previa: string } | null>(null);

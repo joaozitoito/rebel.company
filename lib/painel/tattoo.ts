@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { FormaPagamento, StatusPedidoTattoo } from "@/lib/generated/prisma/enums";
 import { reais } from "@/lib/formato";
+import { lerJpeg } from "@/lib/foto";
 import { diaLocal, somaDias } from "@/lib/horarios";
 import { LOCAIS } from "@/lib/orcamento";
 import { PAGAMENTOS } from "./planos";
@@ -13,6 +14,15 @@ const ETAPAS = ["NOVO", "EM_CONVERSA", "ESPERANDO_SINAL", "MARCADO"] as const sa
 
 // Sem fotoUrl: são até 800 KB cada. A imagem vem de /orcar/foto/[id].
 const SEM_FOTO = { omit: { fotoUrl: true }, include: { cliente: true } } as const;
+const IMAGENS = { select: { id: true, tipo: true }, orderBy: { criadoEm: "asc" } } as const;
+const IMAGENS_MAX = 12;
+
+/** Link da foto que o cliente mandou, só pra quem mandou. */
+async function fotosDoCliente(ids: string[]) {
+  const comFoto = await db.pedidoTattoo.findMany({ where: { id: { in: ids }, fotoUrl: { not: null } }, select: { id: true } });
+  const tem = new Set(comFoto.map((p) => p.id));
+  return (id: string) => (tem.has(id) ? `/orcar/foto/${id}` : null);
+}
 
 /** Segunda a domingo da semana que tem esse dia. */
 export async function semanaDeTattoo(bruto: string) {
@@ -20,18 +30,20 @@ export async function semanaDeTattoo(bruto: string) {
   const segunda = somaDias(dia, -((new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7));
   const domingo = somaDias(segunda, 6);
   const intervalo = encosta(periodo(segunda, domingo));
-  const [sessoes, bloqueios, feriados] = await Promise.all([
+  const [sessoes, bloqueios, feriados, tatuadores] = await Promise.all([
     db.sessaoTattoo.findMany({
       where: intervalo,
       orderBy: { inicio: "asc" },
       include: {
         profissional: true,
-        pedido: { ...SEM_FOTO, include: { cliente: true, sessoes: { select: { id: true }, orderBy: { inicio: "asc" } } } },
+        pedido: { ...SEM_FOTO, include: { cliente: true, imagens: IMAGENS, sessoes: { select: { id: true }, orderBy: { inicio: "asc" } } } },
       },
     }),
     db.bloqueio.findMany({ where: { OR: [{ profissionalId: null }, { profissional: { funcao: "TATUADOR" } }], ...intervalo } }),
     db.feriado.findMany({ where: { dia: { gte: segunda, lte: domingo } } }),
+    db.profissional.findMany({ where: { funcao: "TATUADOR", ativo: true }, orderBy: { nome: "asc" } }),
   ]);
+  const foto = await fotosDoCliente(sessoes.map((x) => x.pedidoId));
   return {
     dias: Array.from({ length: 7 }, (_, n) => somaDias(segunda, n)).map((d) => ({
       dia: d,
@@ -39,9 +51,14 @@ export async function semanaDeTattoo(bruto: string) {
       sessoes: sessoes
         .filter((x) => diaLocal(x.inicio) === d)
         // "sessão 3 de 4"
-        .map((x) => ({ ...x, numero: x.pedido.sessoes.findIndex((y) => y.id === x.id) + 1 })),
+        .map((x) => ({
+          ...x,
+          pedido: { ...x.pedido, foto: foto(x.pedidoId) },
+          numero: x.pedido.sessoes.findIndex((y) => y.id === x.id) + 1,
+        })),
     })),
     bloqueios,
+    tatuadores,
     esperandoSinal: sessoes.filter((x) => !x.sinalPago && !x.concluida).length,
   };
 }
@@ -50,7 +67,7 @@ export async function semanaDeTattoo(bruto: string) {
 export async function orcamentos() {
   const hoje = diaLocal(new Date());
   const segunda = somaDias(hoje, -((new Date(`${hoje}T12:00:00Z`).getUTCDay() + 6) % 7));
-  const [pedidos, comFoto, config] = await Promise.all([
+  const [pedidos, config] = await Promise.all([
     db.pedidoTattoo.findMany({
       where: {
         OR: [
@@ -60,25 +77,25 @@ export async function orcamentos() {
         ],
       },
       omit: { fotoUrl: true },
-      include: { cliente: true, sessoes: { orderBy: { inicio: "asc" } } },
+      include: { cliente: true, imagens: IMAGENS, sessoes: { orderBy: { inicio: "asc" } } },
       orderBy: { criadoEm: "desc" },
     }),
-    db.pedidoTattoo.findMany({ where: { fotoUrl: { not: null } }, select: { id: true } }),
     lerConfig(),
   ]);
-  const fotos = new Set(comFoto.map((p) => p.id));
+  const foto = await fotosDoCliente(pedidos.map((p) => p.id));
   const sinal = config.sinalCentavos ? ` de ${reais(config.sinalCentavos)}` : "";
   return ETAPAS.map((status) => ({
     status,
     pedidos: pedidos
       .filter((p) => p.status === status)
+      .map((p) => ({ ...p, semSinal: p.sessoes.find((x) => !x.sinalPago && !x.concluida) }))
       .map((p) => ({
         ...p,
-        foto: fotos.has(p.id) ? `/orcar/foto/${p.id}` : null,
+        foto: foto(p.id),
         whatsapp: mensagemPara(
           p.cliente,
           status === "ESPERANDO_SINAL"
-            ? `Pra garantir a tua sessão${p.sessoes[0] ? ` de ${quando(p.sessoes[0].inicio)}` : ""}, falta o sinal${sinal}. Pode ser por Pix?`
+            ? `Pra garantir a tua sessão${p.semSinal ? ` de ${quando(p.semSinal.inicio)}` : ""}, falta o sinal${sinal}. Pode ser por Pix?`
             : `Vi teu pedido de tattoo: ${p.ideia}. Bora conversar?`,
         ),
       })),
@@ -200,3 +217,22 @@ export async function cancelarSessao(id: string) {
   ]);
 }
 
+
+/** Referência ou arte final que a casa anexa no trabalho. */
+export async function anexarImagem(id: string, tipo: "REFERENCIA" | "ARTE", fd: FormData) {
+  const pedidoId = String(id);
+  const jpeg = await lerJpeg(fd.get("foto"));
+  if (!jpeg) throw new Recusa("Não deu pra ler essa imagem. Tenta outra?");
+  const pedido = await db.pedidoTattoo.findUnique({ where: { id: pedidoId }, select: { _count: { select: { imagens: true } } } });
+  if (!pedido) throw new Recusa("Não achei esse trabalho.");
+  if (pedido._count.imagens >= IMAGENS_MAX) throw new Recusa(`Cada trabalho guarda até ${IMAGENS_MAX} imagens. Tira uma antes.`);
+  // shortcut: a imagem fica no próprio banco (até 800 KB cada); se o banco pesar, mudar pra um storage de arquivos.
+  await db.imagemTattoo.create({ data: { pedidoId, tipo: lerOpcao(tipo, ["REFERENCIA", "ARTE"], "Tipo de imagem"), jpeg } });
+}
+
+export async function tirarImagem(id: string) {
+  await db.imagemTattoo.deleteMany({ where: { id: String(id) } });
+}
+
+export const imagemTattoo = async (id: string) =>
+  (await db.imagemTattoo.findUnique({ where: { id: String(id) }, select: { jpeg: true } }))?.jpeg ?? null;

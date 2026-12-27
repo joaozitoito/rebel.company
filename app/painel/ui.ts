@@ -37,3 +37,15 @@ export const soCelular =
   "lg:hidden";
 export const soComputador =
   "max-lg:hidden";
+export const placa =
+  "font-placa leading-none font-black tracking-[0.02em] uppercase";
+export const lateral =
+  "hidden flex-col gap-[22px] border-l border-tinta bg-papel-escuro px-6 py-7 xl:-mt-[106px] xl:flex";
+export const numeros =
+  "-mt-3 text-[13px] text-tinta-suave [&_dd]:text-[15px] [&_dd]:font-bold [&_dd]:text-tinta [&>div]:flex [&>div]:justify-between [&>div]:border-t [&>div]:border-tinta [&>div]:pt-2 [&>div]:pb-4";
+export const flutuante =
+  "fixed right-4 bottom-[88px] z-10 rounded-full bg-vermelho px-[22px] py-4 font-placa text-lg leading-none font-black tracking-[0.04em] text-papel shadow-[0_6px_16px_#330d0d59] lg:hidden";
+export const ficha =
+  "flex flex-col [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:border-t [&>div]:border-tinta/15 [&>div]:py-3 [&_dd]:text-right [&_dd]:text-sm [&_dd]:font-medium [&_dt]:shrink-0 [&_dt]:text-[13px] [&_dt]:text-tinta-suave";
+export const terminou =
+  "flex flex-col gap-3 border border-tinta bg-papel-claro p-3.5 lg:bg-papel [&>h3]:font-placa [&>h3]:text-xl [&>h3]:leading-none [&>h3]:font-black [&>h3]:uppercase lg:[&>h3]:font-[inherit] lg:[&>h3]:text-sm lg:[&>h3]:font-semibold lg:[&>h3]:normal-case";

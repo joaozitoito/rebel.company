@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { diaLocal } from "@/lib/horarios";
-import { lerDia } from "@/lib/painel/comum";
+import { doEndereco, lerDia } from "@/lib/painel/comum";
 import { lerAgendaDoDia, lerPendentes } from "@/lib/painel/dados";
 import { exigeUsuario } from "@/lib/sessao";
 import Topo from "../Topo";
@@ -28,14 +28,6 @@ async function Dia({ searchParams }: Pick<PageProps<"/painel/cabelo">, "searchPa
   const agora = new Date();
   const hoje = diaLocal(agora);
   const { dia } = await searchParams;
-  const [agenda, pendentes] = await Promise.all([lerAgendaDoDia(diaDoEndereco(dia) ?? hoje), lerPendentes()]);
+  const [agenda, pendentes] = await Promise.all([lerAgendaDoDia(doEndereco(lerDia, dia) ?? hoje), lerPendentes()]);
   return <Agenda {...agenda} pendentes={pendentes} agora={agora} hoje={hoje} />;
-}
-
-function diaDoEndereco(bruto: unknown) {
-  try {
-    return lerDia(bruto);
-  } catch {
-    return null; // endereço torto abre em hoje
-  }
 }
