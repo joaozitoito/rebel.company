@@ -206,7 +206,7 @@ model SessaoTattoo {
   @@index([inicio])
 }
 
-// Só pro histórico do cliente. Fica fora de SessaoTattoo pra nunca ocupar horário nem entrar no faturamento.
+// Fica fora de SessaoTattoo pra nunca ocupar horário. No faturamento só entra o sinal que ficou com a casa.
 model SessaoDesmarcada {
   id             String       @id // o mesmo da sessão
   pedidoId       String
@@ -215,6 +215,8 @@ model SessaoDesmarcada {
   profissional   Profissional @relation(fields: [profissionalId], references: [id])
   inicio         DateTime     @db.Timestamptz(3)
   sinalPago      Boolean
+  sinalCentavos  Int? // quanto ficou com a casa
+  formaPagamento FormaPagamento? // do sinal
   valorCentavos  Int?
   desmarcadaEm   DateTime     @default(now())
 

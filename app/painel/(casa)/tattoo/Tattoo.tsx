@@ -81,6 +81,7 @@ export default function Tattoo(p: Props) {
         agora={p.agora}
         hoje={hoje}
         tatuadores={p.tatuadores}
+        sinalCentavos={p.sinalCentavos}
         sessoes={sessoes}
         orcamentos={quadro.flatMap((c) => c.pedidos)}
       />

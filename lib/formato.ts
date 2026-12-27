@@ -9,7 +9,7 @@ const horaFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo"
 
 /** 5000 -> "R$ 50", 8990 -> "R$ 89,90" */
 export const reais = (centavos: number) =>
-  "R$ " + (centavos % 100 ? (centavos / 100).toFixed(2).replace(".", ",") : String(centavos / 100));
+  "R$ " + (centavos / 100).toLocaleString("pt-BR", { minimumFractionDigits: centavos % 100 ? 2 : 0 });
 
 /** ISO -> "15:00" */
 export const hora = (iso: string | Date) => horaFmt.format(new Date(iso));

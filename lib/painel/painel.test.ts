@@ -238,7 +238,7 @@ test("plano: a venda entra no faturado e os cortes saem numerados, sem zerar no 
   certo(await acoes.concluir(a.id, "PLANO")); // repetir não gasta outro
   expect(await acoes.desfazerVenda(venda.id)).toMatchObject({ ok: false });
   const nov = await dados.lerFinanceiro("2026-11");
-  expect(nov).toMatchObject({ faturado: 8990, cortes: 1, tattoos: 0, planosVendidos: 1, ticketMedioCabelo: null });
+  expect(nov).toMatchObject({ faturado: 8990, cortes: 1, tattoos: 0, planosVendidos: 1 });
   expect(nov.porPessoa).toEqual([{ nome: "Planos", centavos: 8990 }, { nome: "Guizzy", centavos: 0 }]);
   expect(await dados.lerPlanilha("2026-11")).toContain('"Corte do plano 1/2"');
   vi.setSystemTime(as("2027-01-28", "12:00"));
@@ -309,15 +309,19 @@ test("tattoo: do orçamento ao concluído", async () => {
 
 test("cancelar a única sessão devolve o orçamento pra conversa", async () => {
   const s = certo(await acoes.marcarSessao({ ...sessaoNova, pedido, sinalPago: true, valorCentavos: 30000 }));
-  certo(await acoes.cancelarSessao(s.id));
+  expect(await acoes.cancelarSessao(s.id)).toMatchObject({ ok: false }); // falta dizer quanto do sinal ficou
+  certo(await acoes.cancelarSessao(s.id, { centavos: 10000, pagamento: "PIX" }));
   expect((await db.pedidoTattoo.findFirstOrThrow()).status).toBe("EM_CONVERSA");
-  // Continua no histórico, mas libera o horário e some da agenda e do dinheiro.
+  // Continua no histórico, mas libera o horário e some da agenda. No dinheiro fica só o sinal.
   expect((await dados.lerFicha("caio"))!).toMatchObject({ visitas: 0, historico: [{ id: s.id, tattoo: true, status: "CANCELADO_COM_SINAL" }] });
   expect((await dados.lerSemanaDeTattoo("2026-11-26")).dias[3].sessoes).toEqual([]);
-  expect((await dados.lerFinanceiro("2026-11")).previsto).toBe(0);
+  expect(await dados.lerFinanceiro("2026-11")).toMatchObject({
+    faturado: 10000, previsto: 10000, sinais: 10000, tattoos: 0,
+    porPessoa: [{ nome: "Emerson", centavos: 10000 }], porPagamento: [{ nome: "PIX", centavos: 10000 }],
+  });
   expect(await acoes.cancelarSessao(s.id)).toMatchObject({ ok: false });
   const nova = certo(await acoes.marcarSessao({ ...sessaoNova, pedido }));
-  certo(await acoes.cancelarSessao(nova.id));
+  certo(await acoes.cancelarSessao(nova.id)); // sem sinal, nada a dizer
   expect((await dados.lerFicha("caio"))!.historico.map((x) => x.status).toSorted()).toEqual(["CANCELADO", "CANCELADO_COM_SINAL"]);
 });
 
@@ -425,7 +429,7 @@ test("financeiro: só concluído é faturado, plano não soma, compara até o me
     data: { pedidoId: p.id, profissionalId: "emerson", inicio: as("2026-11-23", "14:00"), fim: as("2026-11-23", "16:00"), concluida: true, valorCentavos: 4000, formaPagamento: "DINHEIRO" },
   });
   const f = await dados.lerFinanceiro("2026-11");
-  expect(f).toMatchObject({ faturado: 12000, previsto: 17000, cortes: 2, tattoos: 1, faltas: 1, ticketMedioCabelo: 8000 });
+  expect(f).toMatchObject({ faturado: 12000, previsto: 17000, cortes: 2, tattoos: 1, faltas: 1 });
   expect(f.variacao).toBeCloseTo(0.2);
   expect(f.semanas.map((s) => [s.de.slice(8), s.ate.slice(8), s.faturado, s.previsto])).toEqual([
     ["02", "07", 8000, 0], ["09", "14", 0, 0], ["16", "21", 0, 0], ["23", "28", 4000, 0], ["30", "30", 0, 5000],

@@ -8,7 +8,7 @@ import { cortesDoPlano } from "./planos";
 
 type Lancamento = {
   inicio: Date;
-  tipo: "cabelo" | "tattoo" | "plano"; // plano = a venda
+  tipo: "cabelo" | "tattoo" | "plano" | "sinal"; // plano = a venda; sinal = o que ficou de tattoo desmarcada
   cliente: string;
   oQue: string;
   profissional: string;
@@ -17,10 +17,10 @@ type Lancamento = {
   centavos: number; // corte do plano = 0: o dinheiro entrou na venda
 };
 
-/** Concluídos e marcados do mês, cabelo e tattoo, mais os planos vendidos. */
+/** Concluídos e marcados do mês, cabelo e tattoo, mais os planos vendidos e os sinais que ficaram. */
 async function lancamentos(mes: string): Promise<Lancamento[]> {
   const inicio = doMes(mes);
-  const [cabelo, tattoo, vendas] = await Promise.all([
+  const [cabelo, tattoo, vendas, sinais] = await Promise.all([
     db.agendamento.findMany({
       where: { inicio, status: { in: [...STATUS_ATIVOS, "CONCLUIDO"] } },
       include: { cliente: true, servico: true, profissional: true },
@@ -30,6 +30,10 @@ async function lancamentos(mes: string): Promise<Lancamento[]> {
       include: { profissional: true, pedido: { select: { ideia: true, cliente: true } } },
     }),
     db.vendaPlano.findMany({ where: { vendidoEm: inicio }, include: { cliente: true, plano: true } }),
+    db.sessaoDesmarcada.findMany({
+      where: { desmarcadaEm: inicio, sinalCentavos: { gt: 0 } },
+      include: { profissional: true, pedido: { select: { ideia: true, cliente: true } } },
+    }),
   ]);
   const planos = await cortesDoPlano(cabelo.map((x) => x.clienteId));
   const doPlano = (id: string) => {
@@ -66,6 +70,16 @@ async function lancamentos(mes: string): Promise<Lancamento[]> {
       concluido: true,
       pagamento: x.formaPagamento,
       centavos: x.valorCentavos,
+    })),
+    ...sinais.map((x) => ({
+      inicio: x.desmarcadaEm,
+      tipo: "sinal" as const,
+      cliente: x.pedido.cliente.nome,
+      oQue: `Sinal de tattoo desmarcada: ${x.pedido.ideia}`,
+      profissional: x.profissional.nome,
+      concluido: true,
+      pagamento: x.formaPagamento,
+      centavos: x.sinalCentavos ?? 0,
     })),
   ].toSorted((a, b) => +a.inicio - +b.inicio);
 }
@@ -104,7 +118,6 @@ export async function financeiro(bruto: string, agora = new Date()) {
   ]);
   const feitos = ls.filter((l) => l.concluido);
   const cortes = feitos.filter((l) => l.tipo === "cabelo");
-  const pagos = cortes.filter((l) => l.pagamento !== "PLANO");
 
   // Mês corrente compara com o anterior até o mesmo dia; mês fechado, com o anterior inteiro.
   const hoje = diaLocal(agora);
@@ -115,12 +128,12 @@ export async function financeiro(bruto: string, agora = new Date()) {
     mes,
     faturado,
     previsto: soma(ls),
-    variacao: faturadoAntes ? faturado / faturadoAntes - 1 : null, // 0.12 = +12%
+    variacao: faturadoAntes && mes <= hoje ? faturado / faturadoAntes - 1 : null, // 0.12 = +12%
     cortes: cortes.length,
     tattoos: feitos.filter((l) => l.tipo === "tattoo").length,
     planosVendidos: feitos.filter((l) => l.tipo === "plano").length,
+    sinais: soma(feitos.filter((l) => l.tipo === "sinal")),
     faltas,
-    ticketMedioCabelo: pagos.length ? Math.round(soma(pagos) / pagos.length) : null,
     semanas: semanasDoMes(ls, mes),
     porPessoa: somaPor(feitos, (l) => l.profissional),
     porPagamento: somaPor(feitos.filter((l) => l.pagamento && l.pagamento !== "PLANO"), (l) => l.pagamento!),

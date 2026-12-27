@@ -10,7 +10,7 @@ export const CASA: Item[] = [
   { rotulo: "Clientes", href: "/painel/clientes", pronta: true },
   { rotulo: "Serviços & preços", href: "/painel/servicos", pronta: true },
   { rotulo: "Bloqueios e folgas", href: "/painel/bloqueios", pronta: true },
-  { rotulo: "Financeiro", href: "/painel/financeiro", pronta: false },
+  { rotulo: "Financeiro", href: "/painel/financeiro", pronta: true },
 ];
 /** Barra de baixo no celular: ali os pedidos de cabelo têm aba própria. */
 export const ABAS: Item[] = [

@@ -59,6 +59,7 @@ type Props = {
   tatuadores: { id: string; nome: string }[];
   sessoes: Sessao[];
   orcamentos: Orcamento[];
+  sinalCentavos: number | null;
 };
 
 export default function JanelasTattoo(p: Props) {
@@ -70,7 +71,7 @@ export default function JanelasTattoo(p: Props) {
   // Pega sempre a versão mais nova: ao anexar uma foto, ela aparece com a janela aberta.
   if (aberta.tipo === "orcamento") return <VerOrcamento x={p.orcamentos.find((x) => x.id === aberta.x.id) ?? aberta.x} abrir={abrir} fechar={fechar} />;
   if (aberta.tipo === "remarcar") return <Remarcar x={aberta.x} hoje={hoje} fechar={fechar} />;
-  return <VerSessao x={p.sessoes.find((x) => x.id === aberta.x.id) ?? aberta.x} agora={agora} hoje={hoje} abrir={abrir} fechar={fechar} />;
+  return <VerSessao x={p.sessoes.find((x) => x.id === aberta.x.id) ?? aberta.x} sinalCentavos={p.sinalCentavos} agora={agora} hoje={hoje} abrir={abrir} fechar={fechar} />;
 }
 
 function DiaEHora(p: { dia: string; hora: string; hoje: string; mudar: (dia: string, hora: string) => void }) {
@@ -88,11 +89,11 @@ function DiaEHora(p: { dia: string; hora: string; hoje: string; mudar: (dia: str
   );
 }
 
-function Valor({ rotulo, ...p }: { rotulo: string; valor: string; mudar: (v: string) => void; obrigatorio?: boolean }) {
+function Valor({ rotulo, ...p }: { rotulo: string; valor: string; mudar: (v: string) => void; obrigatorio?: boolean; foco?: boolean }) {
   return (
     <label className={s.campo}>
       <span className={s.rotulo}>{rotulo}</span>
-      <input type="number" inputMode="decimal" min="0" max="100000" step="0.01" required={p.obrigatorio} value={p.valor} onChange={(e) => p.mudar(e.target.value)} className={s.entrada} />
+      <input type="number" inputMode="decimal" min="0" max="100000" step="0.01" required={p.obrigatorio} autoFocus={p.foco} value={p.valor} onChange={(e) => p.mudar(e.target.value)} className={s.entrada} />
     </label>
   );
 }
@@ -269,12 +270,14 @@ const GRUPOS = [
 
 const FORMAS = Object.entries(PAGOU).filter(([f]) => f !== "PLANO") as [FormaPagamento, string][];
 
-function VerSessao(p: { x: Sessao; agora: Date; hoje: string; abrir: (x: AbertaTattoo) => void; fechar: () => void }) {
+function VerSessao(p: { x: Sessao; sinalCentavos: number | null; agora: Date; hoje: string; abrir: (x: AbertaTattoo) => void; fechar: () => void }) {
   const { x, hoje } = p;
   const { pedido } = x;
   const { rodar, rodando, erro } = useAcao(p.fechar);
   const [pagamento, setPagamento] = useState<FormaPagamento>(x.formaPagamento ?? "PIX");
   const [valor, setValor] = useState(x.valorCentavos === null ? "" : String(x.valorCentavos / 100));
+  const [sinal, setSinal] = useState(p.sinalCentavos === null ? "" : String(p.sinalCentavos / 100));
+  const [desmarcando, setDesmarcando] = useState(false);
   const quando = `${diaFalado(diaLocal(x.inicio), hoje)} · ${hora(x.inicio)} às ${hora(x.fim)}`;
   return (
     <Janela titulo={pedido.cliente.nome} sub={`${quando} · com ${x.profissional.nome}`} fechar={p.fechar}>
@@ -333,12 +336,30 @@ function VerSessao(p: { x: Sessao; agora: Date; hoje: string; abrir: (x: AbertaT
             + Outra sessão
           </button>
         </div>
-        {!x.concluida && (
+        {desmarcando && !x.concluida && (
+          <form
+            className={s.terminou}
+            onSubmit={(e) => {
+              e.preventDefault();
+              rodar(() => cancelarSessao(x.id, { centavos: centavos(sinal), pagamento }));
+            }}
+          >
+            <h3>Desmarcar e ficar com o sinal</h3>
+            <p className="text-[13px] text-tinta-suave">O sinal entra no financeiro de hoje. Se é só trocar o dia, usa “Remarcar”: o sinal segue valendo.</p>
+            <Valor rotulo="Sinal que fica com a casa (R$, 0 se devolveu)" valor={sinal} mudar={setSinal} obrigatorio foco />
+            <Opcoes rotulo="Como pagou o sinal" opcoes={FORMAS} valor={pagamento} escolher={setPagamento} />
+            <button className={s.primario} disabled={rodando}>{rodando ? "Desmarcando…" : "Desmarcar sessão"}</button>
+          </form>
+        )}
+        {!x.concluida && !desmarcando && (
           <button
             type="button"
             className={s.linkVermelho}
             disabled={rodando}
-            onClick={() => confirm(`Desmarcar a sessão de ${pedido.cliente.nome}, ${diaCurto(diaLocal(x.inicio))} às ${hora(x.inicio)}?`) && rodar(() => cancelarSessao(x.id))}
+            onClick={() => {
+              if (x.sinalPago) setDesmarcando(true);
+              else if (confirm(`Desmarcar a sessão de ${pedido.cliente.nome}, ${diaCurto(diaLocal(x.inicio))} às ${hora(x.inicio)}?`)) rodar(() => cancelarSessao(x.id));
+            }}
           >
             Desmarcar sessão
           </button>

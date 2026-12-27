@@ -30,7 +30,7 @@ export async function semanaDeTattoo(bruto: string) {
   const segunda = somaDias(dia, -((new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7));
   const domingo = somaDias(segunda, 6);
   const intervalo = encosta(periodo(segunda, domingo));
-  const [sessoes, bloqueios, feriados, tatuadores] = await Promise.all([
+  const [sessoes, bloqueios, feriados, tatuadores, config] = await Promise.all([
     db.sessaoTattoo.findMany({
       where: intervalo,
       orderBy: { inicio: "asc" },
@@ -42,6 +42,7 @@ export async function semanaDeTattoo(bruto: string) {
     db.bloqueio.findMany({ where: { OR: [{ profissionalId: null }, { profissional: { funcao: "TATUADOR" } }], ...intervalo } }),
     db.feriado.findMany({ where: { dia: { gte: segunda, lte: domingo } } }),
     db.profissional.findMany({ where: { funcao: "TATUADOR", ativo: true }, orderBy: { nome: "asc" } }),
+    lerConfig(),
   ]);
   const foto = await fotosDoCliente(sessoes.map((x) => x.pedidoId));
   return {
@@ -59,6 +60,7 @@ export async function semanaDeTattoo(bruto: string) {
     })),
     bloqueios,
     tatuadores,
+    sinalCentavos: config.sinalCentavos,
     esperandoSinal: sessoes.filter((x) => !x.sinalPago && !x.concluida).length,
   };
 }
@@ -208,12 +210,19 @@ export async function concluirSessao(id: string, valorCentavos: number, pagament
   if (!count) throw new Recusa("Essa sessão ainda não começou.");
 }
 
-/** Sessão desmarcada sai da agenda e fica no histórico do cliente; sem outra sessão, o orçamento volta pra conversa. */
-export async function cancelarSessao(id: string) {
+/**
+ * Sessão desmarcada sai da agenda e fica no histórico do cliente; sem outra sessão, o orçamento volta pra conversa.
+ * O sinal pago fica com a casa e entra no faturado no dia em que desmarcou (0 = devolvido).
+ */
+export async function cancelarSessao(id: string, sinal?: { centavos: number; pagamento: FormaPagamento }) {
   const s = await abertaOuRecusa(id);
+  if (s.sinalPago && !sinal) throw new Recusa("O sinal dessa sessão já foi pago. Diz quanto ficou com a casa.");
+  const retido = s.sinalPago && sinal
+    ? { sinalCentavos: lerCentavos(sinal.centavos, "Sinal"), formaPagamento: lerOpcao(sinal.pagamento, PAGAMENTOS, "Como pagou") }
+    : {};
   const { pedidoId, profissionalId, inicio, sinalPago, valorCentavos } = s;
   await db.$transaction([
-    db.sessaoDesmarcada.create({ data: { id: s.id, pedidoId, profissionalId, inicio, sinalPago, valorCentavos } }),
+    db.sessaoDesmarcada.create({ data: { id: s.id, pedidoId, profissionalId, inicio, sinalPago, valorCentavos, ...retido } }),
     db.sessaoTattoo.delete({ where: { id: s.id } }),
     db.pedidoTattoo.updateMany({ where: { id: s.pedidoId, sessoes: { none: {} } }, data: { status: "EM_CONVERSA" } }),
   ]);
