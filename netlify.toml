@@ -5,3 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Sem declarar, o deploy por upload publica só os arquivos estáticos, sem o servidor.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
