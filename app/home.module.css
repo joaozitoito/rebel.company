@@ -1699,42 +1699,42 @@
 
 /* ==================== Movimento (HANDOFF seção 5) ==================== */
 @media (prefers-reduced-motion: no-preference) {
-  /* Abertura: o nome se escreve, depois o resto surge devagar, um de cada vez.
+  /* Abertura: o nome se escreve, depois o resto surge devagar, um de cada vez. 3s no total.
      Mais calma que a mola do protótipo (Figma 98:733 e 99:607), a pedido da casa. */
   .assinatura span {
     mask: linear-gradient(105deg, #000 42%, #0000 56%) 0 0 / 250% 100% no-repeat;
-    animation: escreve 1.8s 0.3s cubic-bezier(0.3, 0, 0.4, 1) both;
+    animation: escreve 1.1s 0.2s cubic-bezier(0.3, 0, 0.4, 1) both;
   }
   .assinatura span + span {
-    animation-delay: 1.2s;
+    animation-delay: 0.7s;
   }
   .heroTitulo,
   .manifesto,
   .hero .botoes,
   .horarios,
   .endereco {
-    animation: aparece 1.4s 1.9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+    animation: aparece 0.9s 1.1s cubic-bezier(0.2, 0.6, 0.2, 1) both;
   }
   .manifesto {
-    animation-delay: 2.3s;
+    animation-delay: 1.35s;
   }
   .hero .botoes {
-    animation-delay: 2.7s;
+    animation-delay: 1.6s;
   }
   .horarios {
-    animation-delay: 3s;
+    animation-delay: 1.8s;
   }
   .endereco {
-    animation-delay: 3.3s;
+    animation-delay: 2s;
   }
   .toggle img:first-child:not(:only-child) {
-    animation: desliga 0.5s 4.2s both;
+    animation: desliga 0.3s 2.4s both;
   }
   .toggle img + img {
-    animation: liga 0.5s 4.2s both;
+    animation: liga 0.3s 2.4s both;
   }
   .horariosCard dl > div:nth-child(2) .toggle img {
-    animation-delay: 4.6s;
+    animation-delay: 2.7s;
   }
 
   /* Vida própria: roda sozinho, sem mouse nem scroll. Usa transform; as entradas usam translate/rotate. */
