@@ -39,8 +39,11 @@ body {
   font-variation-settings: "opsz" 72;
 }
 
-a {
-  color: inherit;
+/* em camada: as cores do Tailwind (painel) precisam ganhar daqui */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 /* Granulado leve por cima de tudo (HANDOFF: ruído SVG, ~6%) */

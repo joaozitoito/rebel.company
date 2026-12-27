@@ -10,7 +10,7 @@ import { diaLocal } from "@/lib/horarios";
 import Muro from "../../Muro";
 import s from "../../agendar.module.css";
 
-export const metadata: Metadata = { title: "Quase lá · Rebel.co", robots: { index: false } };
+export const metadata: Metadata = { title: "Quase lá · Rebel", robots: { index: false } };
 
 const STATUS: Record<string, string> = {
   PENDENTE: "pendente",

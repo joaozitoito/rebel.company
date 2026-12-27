@@ -460,7 +460,7 @@ function Rodape() {
       <div className={`${s.palco} ${s.rodape}`}>
         <p className={`${s.soChegar} ${s.soDesktop}`}>É só chegar.</p>
         <div className={s.colunas}>
-          <img src="/rebel/home/logo-papel.svg" alt="Rebel.co" className={s.rodapeLogo} />
+          <img src="/rebel/home/logo-papel.svg" alt="Rebel" className={s.rodapeLogo} />
           <div>
             <h2>Onde</h2>
             <a href={MAPA} {...externo}>
@@ -491,7 +491,7 @@ function Rodape() {
           </div>
         </div>
         <div className={s.rodapeBase}>
-          <span>© 2026 Rebel.co · Pelotas — RS</span>
+          <span>© 2026 Rebel · Pelotas — RS</span>
           <Link href="/privacidade">Privacidade</Link>
           <span>Movimento ✦ Personalidade ✦ Estilo</span>
         </div>

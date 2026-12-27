@@ -1,3 +1,5 @@
+import { somaDias } from "@/lib/horarios";
+
 // Formatos de tela. Tudo no horário de Pelotas, igual no servidor e no navegador.
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -26,6 +28,16 @@ export const nomeMes = (dia: string) => MESES[partes(dia).mes];
 export const ddmm = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 /** "2026-11-24" -> "ter, 24/11" */
 export const diaCurto = (dia: string) => `${semana(dia)}, ${ddmm(dia)}`;
+
+/** "hoje", "amanhã" ou "ter, 24/11" */
+export const diaFalado = (dia: string, hoje: string) =>
+  dia === hoje ? "hoje" : dia === somaDias(hoje, 1) ? "amanhã" : diaCurto(dia);
+/** 45 -> "45 min", 60 -> "1h", 90 -> "1h30" */
+export const duracao = (min: number) =>
+  min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, "0") : ""}`;
+/** "5553981028496" -> "(53) 9 8102-8496" */
+export const mostraWhatsapp = (numero: string) =>
+  numero.replace(/^55(\d\d)(9?)(\d{4})(\d{4})$/, (_, ddd, nove, a, b) => `(${ddd}) ${nove && "9 "}${a}-${b}`);
 
 /** "07/09" -> { dia: 7, mes: 9 } */
 export function lerAniversario(bruto: string) {

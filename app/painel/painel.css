@@ -1,0 +1,32 @@
+/* Tailwind do painel. Só as rotas /painel carregam este arquivo. */
+@import "tailwindcss" source(none);
+@source "./**/*.tsx";
+@source "./**/*.ts";
+
+/* As cores e as fontes são as mesmas do site (app/globals.css). */
+@theme inline {
+  --color-papel: var(--papel);
+  --color-papel-escuro: var(--papel-escuro);
+  --color-papel-claro: var(--papel-claro);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-cinza: var(--cinza-texto);
+  --color-vermelho: var(--poste-vermelho);
+  --color-fita: var(--fita);
+  --font-sans: var(--font-texto), sans-serif;
+  --font-serifa: var(--font-titulo), serif;
+  --font-placa: var(--font-numero), sans-serif;
+  --font-caligrafia: var(--font-script), cursive;
+}
+
+@layer base {
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Riscado do almoço */
+@utility riscado {
+  background: repeating-linear-gradient(135deg, transparent 0 8.5px, #2a1a1b73 8.5px 10px) #80786e1f;
+}

@@ -173,7 +173,7 @@ test("marcar: confirma com mensagem pronta, recusa por cima, bloqueado e passado
   const { id, whatsapp } = certo(await acoes.marcar({ ...base, dia: HOJE, hora: "15:45" }));
   expect(await status(id)).toBe("CONFIRMADO");
   expect(decodeURIComponent(whatsapp)).toBe(
-    "https://wa.me/5553992715530?text=Fala, Caio! Aqui é da Rebel.co. Teu horário tá confirmado: Corte com Guizzy, terça, 24/11 às 15:45. Te esperamos!",
+    "https://wa.me/5553992715530?text=Fala, Caio! Aqui é da Rebel. Teu horário tá confirmado: Corte com Guizzy, terça, 24/11 às 15:45. Te esperamos!",
   );
   expect(await acoes.marcar({ ...base, dia: HOJE, hora: "16:00" })).toEqual({ ok: false, erro: "Já tem gente marcada nesse horário." });
   await db.bloqueio.create({ data: { inicio: as("2026-11-25", "14:00"), fim: as("2026-11-25", "15:00") } });
@@ -193,8 +193,10 @@ test("aprovar vale uma vez; recusar libera o horário e sugere outro", async () 
   certo(await acoes.aprovar(a.id));
   expect(await acoes.recusar(a.id)).toMatchObject({ ok: false });
   const b = await cria({ as: "17:00", status: "PENDENTE" });
-  const r = certo(await acoes.recusar(b.id, as(HOJE, "18:00").toISOString()));
-  expect(decodeURIComponent(r.whatsapp)).toContain("mas o Guizzy tem terça, 24/11 às 18:00");
+  const vagas = certo(await acoes.sugestoesPraRecusar(b.id));
+  expect(vagas.map((v) => v.toISOString().slice(0, 10))).toEqual([HOJE, HOJE, "2026-11-25", "2026-11-25"]);
+  expect(vagas.some((v) => +v === +b.inicio)).toBe(false);
+  certo(await acoes.recusar(b.id));
   certo(await acoes.marcar({ ...base, dia: HOJE, hora: "17:00" }));
 });
 

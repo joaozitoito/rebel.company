@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import Muro from "../agendar/Muro";
 import a from "../avulsas.module.css";
 
-export const metadata: Metadata = { title: "Privacidade · Rebel.co" };
+export const metadata: Metadata = { title: "Privacidade · Rebel" };
 
 const TOPICOS = [
   [
@@ -16,14 +16,14 @@ const TOPICOS = [
   ],
   [
     "Com quem a gente divide",
-    "Com ninguém de fora. Só a equipe da Rebel.co vê teus dados no painel da casa. A gente não vende nem passa teus dados pra ninguém.",
+    "Com ninguém de fora. Só a equipe da Rebel vê teus dados no painel da casa. A gente não vende nem passa teus dados pra ninguém.",
   ],
   ["Por quanto tempo", "Enquanto tu for cliente. Se ficar mais de 2 anos sem aparecer, a gente apaga."],
   [
     "Teus direitos (LGPD)",
     "Tu pode pedir pra ver, corrigir ou apagar teus dados quando quiser. É só chamar no WhatsApp da casa, (53) 98102-8496, que a gente resolve.",
   ],
-  ["Quem cuida disso", "Rebel.co · Rua Padre Anchieta, 2144, Pelotas – RS. WhatsApp: (53) 98102-8496."],
+  ["Quem cuida disso", "Rebel · Rua Padre Anchieta, 2144, Pelotas – RS. WhatsApp: (53) 98102-8496."],
 ];
 
 export default function PrivacidadePage() {

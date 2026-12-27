@@ -6,7 +6,7 @@ import Muro from "./agendar/Muro";
 import s from "./agendar/agendar.module.css";
 import a from "./avulsas.module.css";
 
-export const metadata: Metadata = { title: "Se perdeu? · Rebel.co" };
+export const metadata: Metadata = { title: "Se perdeu? · Rebel" };
 
 export default function NaoEncontrada() {
   return (

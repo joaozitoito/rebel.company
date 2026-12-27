@@ -1,4 +1,4 @@
-// Modelo de dados da Rebel.co (HANDOFF seções 3 e 6).
+// Modelo de dados da Rebel (HANDOFF seções 3 e 6).
 // Horários em timestamptz (UTC no banco); a casa funciona em America/Sao_Paulo.
 // Dinheiro em centavos (Int) pra não ter erro de arredondamento.
 

@@ -45,6 +45,7 @@ export const horariosPraMarcar = acao(agenda.horariosPraMarcar, { le: true });
 export const marcar = acao(agenda.marcar);
 export const aprovar = acao(agenda.aprovar);
 export const recusar = acao(agenda.recusar);
+export const sugestoesPraRecusar = acao(agenda.sugestoesPraRecusar, { le: true });
 export const remarcar = acao(agenda.remarcar);
 export const concluir = acao(agenda.concluir);
 export const naoVeio = acao(agenda.naoVeio);

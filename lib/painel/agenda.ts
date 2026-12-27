@@ -71,7 +71,11 @@ export async function contadores() {
 
 export async function agendaDoDia(bruto: string) {
   const dia = lerDia(bruto);
-  const [a, daSemana] = await Promise.all([carrega(dia, dia), aniversariantes()]);
+  const [a, daSemana, servicos] = await Promise.all([
+    carrega(dia, dia),
+    aniversariantes(),
+    db.servico.findMany({ orderBy: { id: "asc" } }), // a casa também marca o que está fora do site
+  ]);
   const barbeiros = a.barbeiros.map((b) => ({ ...b, livres: a.vagas(b.id, dia) }));
   const planos = await cortesDoPlano(a.agendamentos.map((x) => x.clienteId));
   const contam = a.agendamentos.filter((x) => x.status !== "FALTOU");
@@ -80,6 +84,7 @@ export async function agendaDoDia(bruto: string) {
     config: a.config,
     feriado: a.feriados.length > 0,
     barbeiros,
+    servicos,
     agendamentos: a.agendamentos.map((x) => ({ ...x, plano: planos.get(x.id) ?? null })), // "corte do plano 1/3"
     bloqueios: a.bloqueios,
     resumo: {
@@ -195,16 +200,28 @@ export async function aprovar(id: string) {
   return { whatsapp: await confirmacao(id) };
 }
 
-/** Recusar libera o horário. `sugestao` (ISO) entra na mensagem; a pessoa ainda pode editar no WhatsApp. */
-export async function recusar(id: string, sugestao?: string) {
-  const outro = sugestao ? new Date(String(sugestao)) : null;
-  if (outro && Number.isNaN(+outro)) throw new Recusa("Escolhe um horário válido pra sugerir.");
+/** Recusar libera o horário. A mensagem pro cliente é montada (e editada) na tela. */
+export async function recusar(id: string) {
   await muda(id, ["PENDENTE"], { status: "RECUSADO" });
-  const a = await busca(id);
-  const convite = outro
-    ? `mas o ${a.profissional.nome} tem ${quando(outro)}. Fica bom pra ti? É só responder aqui.`
-    : "me chama aqui que a gente acha outro.";
-  return { whatsapp: mensagemPara(a.cliente, `O horário de ${quando(a.inicio)} não vai dar, ${convite}`) };
+}
+
+/** Até 4 vagas perto do horário pedido: duas no mesmo dia e as outras nos dias seguintes. */
+export async function sugestoesPraRecusar(id: string) {
+  const a = await db.agendamento.findUnique({ where: { id: String(id) } });
+  if (!a) throw new Recusa(MUDOU);
+  const dia = diaLocal(a.inicio);
+  const dias = Array.from({ length: 7 }, (_, n) => somaDias(dia, n));
+  const { vagas } = await carrega(dia, dias.at(-1)!);
+  const duracaoMin = (+a.fim - +a.inicio) / 60_000;
+  return dias
+    .flatMap((d, n) => {
+      const alvo = +a.inicio + n * 86_400_000;
+      return vagas(a.profissionalId, d, duracaoMin)
+        .toSorted((x, y) => Math.abs(+x - alvo) - Math.abs(+y - alvo))
+        .slice(0, 2)
+        .toSorted((x, y) => +x - +y);
+    })
+    .slice(0, 4);
 }
 
 /** Muda o horário mantendo a duração. Pedido do site remarcado pela casa já fica confirmado. */

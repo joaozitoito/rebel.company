@@ -1,4 +1,4 @@
-# Rebel.co — site e painel
+# Rebel — site e painel
 
 Barbearia e tattoo em Pelotas – RS. Site de agendamento (`/`) e painel da casa (`/painel`) no mesmo projeto.
 

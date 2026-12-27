@@ -8,7 +8,7 @@ import s from "./Header.module.css";
 export default function Header({ home = false }: { home?: boolean }) {
   return (
     <header className={s.header}>
-      <Link href="/" aria-label="Rebel.co, início" className={s.inicio}>
+      <Link href="/" aria-label="Rebel, início" className={s.inicio}>
         <img src="/rebel/logo.svg" alt="" width={132} height={29} className={s.logo} />
       </Link>
       {home ? (

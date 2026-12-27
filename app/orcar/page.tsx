@@ -6,7 +6,7 @@ import s from "../agendar/agendar.module.css";
 import OrcarForm from "./OrcarForm";
 import o from "./orcar.module.css";
 
-export const metadata: Metadata = { title: "Orçar tattoo · Rebel.co" };
+export const metadata: Metadata = { title: "Orçar tattoo · Rebel" };
 
 const COMO_FUNCIONA = [
   "tu monta o pedido aqui",

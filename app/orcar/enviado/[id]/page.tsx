@@ -12,7 +12,7 @@ import Muro from "../../../agendar/Muro";
 import s from "../../../agendar/agendar.module.css";
 import o from "../../orcar.module.css";
 
-export const metadata: Metadata = { title: "Pedido pronto · Rebel.co", robots: { index: false } };
+export const metadata: Metadata = { title: "Pedido pronto · Rebel", robots: { index: false } };
 
 // Ideia enviada (Figma 98:691 desktop, 99:574 celular)
 export default function EnviadoPage({ params }: PageProps<"/orcar/enviado/[id]">) {

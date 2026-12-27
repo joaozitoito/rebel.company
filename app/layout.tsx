@@ -14,7 +14,7 @@ const archivo = Archivo({ subsets: ["latin"], variable: "--font-texto" });
 const tinos = Tinos({ weight: "400", subsets: ["latin"], variable: "--font-nav" });
 
 export const metadata: Metadata = {
-  title: "Rebel.co · Barbearia e Tattoo",
+  title: "Rebel · Barbearia e Tattoo",
   description: "Corte atemporal. Arte que marca. Pelotas – RS.",
 };
 

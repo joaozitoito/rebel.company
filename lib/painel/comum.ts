@@ -1,6 +1,5 @@
-import { zap } from "@/lib/casa";
 import { db } from "@/lib/db";
-import { ddmm, hora, lerAniversario, normalizaWhatsapp, semanaLonga } from "@/lib/formato";
+import { lerAniversario, normalizaWhatsapp } from "@/lib/formato";
 import { type ConfigHorarios, diaLocal, emHora, feriadosFechados, somaDias } from "@/lib/horarios";
 
 /** Pedido que a casa não pode fazer: a mensagem aparece na tela. Qualquer outro erro é bug. */
@@ -92,10 +91,4 @@ export function lerInicio(dia: unknown, hhmm: unknown) {
   return emHora(d, lerHora(hhmm));
 }
 
-/** "terça, 24/11 às 10:00" */
-export const quando = (d: Date) => `${semanaLonga(diaLocal(d))}, ${ddmm(diaLocal(d))} às ${hora(d)}`;
-const primeiroNome = (nome: string) => nome.split(" ")[0];
-
-/** Link que abre o WhatsApp do cliente com a mensagem pronta. Quem envia é a pessoa. */
-export const mensagemPara = (cliente: { nome: string; whatsapp: string }, texto: string) =>
-  zap(cliente.whatsapp, `Fala, ${primeiroNome(cliente.nome)}! Aqui é da Rebel.co. ${texto}`);
+export { mensagemPara, quando } from "@/lib/mensagem";

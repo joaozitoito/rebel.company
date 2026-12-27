@@ -8,7 +8,7 @@ import AgendarForm from "./AgendarForm";
 import Muro from "./Muro";
 import s from "./agendar.module.css";
 
-export const metadata: Metadata = { title: "Agendar corte · Rebel.co" };
+export const metadata: Metadata = { title: "Agendar corte · Rebel" };
 
 export default function AgendarPage() {
   return (
