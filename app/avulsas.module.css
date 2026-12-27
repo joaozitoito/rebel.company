@@ -1,0 +1,118 @@
+/* 404 (Figma 159:1021, 160:946) e Privacidade (159:1049, 160:969) */
+.numero {
+  margin: 0;
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 900;
+  font-size: 139px;
+  line-height: 0.88;
+  color: var(--poste-vermelho);
+  opacity: 0.9;
+}
+.cartaz,
+.papel {
+  position: relative;
+  background: var(--papel);
+  color: var(--tinta);
+}
+.cartaz {
+  max-width: 640px;
+  margin-top: 200px;
+  padding: 26px 22px;
+}
+.cartaz h1,
+.papel h1,
+.papel h2 {
+  margin: 0;
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  line-height: 0.95;
+}
+.cartaz h1 {
+  font-size: 28px;
+}
+.cartaz p {
+  margin: 12px 0 20px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+.vermelho {
+  background: var(--poste-vermelho);
+  color: var(--papel);
+}
+.fita {
+  position: absolute;
+  left: calc(50% - 60px);
+  top: -18px;
+  width: 120px;
+  height: 34px;
+  rotate: -1.5deg;
+}
+
+.papel {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 30px 22px;
+  line-height: 1.55;
+}
+.papel h1 {
+  font-size: 37px;
+}
+.papel p {
+  margin: 10px 0 0;
+  font-size: 16px;
+}
+.papel .data {
+  font-size: 12px;
+  color: var(--cinza-texto);
+}
+.papel section {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+.papel h2 {
+  font-size: 18px;
+  line-height: 1;
+}
+.papel section p {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--tinta-suave);
+}
+
+@media (min-width: 1024px) {
+  .numero {
+    margin-top: 16px;
+    font-size: 279px;
+  }
+  .cartaz {
+    margin: 100px 0 0 min(648px, 45%);
+    padding: 36px 32px;
+  }
+  .cartaz h1 {
+    font-size: 44px;
+  }
+  .cartaz p {
+    font-size: 18px;
+  }
+  .papel {
+    margin-top: 32px;
+    padding: 56px 72px;
+  }
+  .papel h1 {
+    font-size: 56px;
+  }
+  .papel p {
+    font-size: 18px;
+  }
+  .papel .data {
+    font-size: 13px;
+  }
+  .papel h2 {
+    font-size: 21px;
+  }
+  .papel section p {
+    font-size: 17px;
+  }
+}

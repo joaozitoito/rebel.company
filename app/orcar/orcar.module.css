@@ -1,0 +1,325 @@
+/* Orçar tattoo + Pedido pronto. Mobile first, por cima do agendar.module.css (mesma ficha). */
+
+/* some da vista mas continua focável e com a validação nativa */
+.escondido {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.conteudo.conteudo {
+  padding-bottom: 28px;
+}
+
+/* ---------- Campos ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campo label {
+  font-family: var(--font-texto), sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.campo input,
+.campo textarea {
+  width: 100%;
+  padding: 14px 14px 12px;
+  border: 2px solid var(--tinta);
+  border-radius: 0;
+  background: #fff;
+  color: var(--tinta);
+  font-family: var(--font-texto), sans-serif;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.campo textarea {
+  height: 110px;
+  resize: vertical;
+}
+.campo ::placeholder {
+  color: var(--cinza-texto);
+  opacity: 1;
+}
+.contato {
+  display: grid;
+  gap: 14px;
+}
+
+/* ---------- Referência ---------- */
+.anexo {
+  display: flex;
+  border: 2px dashed var(--tinta);
+}
+.anexar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  font-family: var(--font-texto), sans-serif;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--tinta-suave);
+}
+.anexar img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+.anexar b,
+.tirar {
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.anexar b {
+  margin-left: auto;
+  color: var(--poste-vermelho);
+}
+.tirar {
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+/* ---------- Chips ---------- */
+.duplas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px 8px;
+  border: 2px solid var(--tinta);
+  background: var(--papel-claro);
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.chip:hover {
+  background: var(--fita);
+}
+.chip:has(:checked) {
+  background: var(--poste-vermelho);
+  color: var(--papel);
+  box-shadow: 4px 4px 0 #111;
+}
+.chip:has(:focus-visible),
+.anexar:has(:focus-visible),
+.tirar:focus-visible,
+.enviar:focus-visible,
+.campo :focus-visible {
+  outline: 3px solid var(--vermelho-claro);
+  outline-offset: 2px;
+}
+
+.enviar.enviar {
+  display: none; /* no celular é a barra fixa */
+  align-self: flex-start;
+  border: 0;
+  cursor: pointer;
+}
+.enviar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.barra.barra button {
+  gap: 8px;
+  padding-inline: 14px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+/* ---------- Lambe do Emerson (só desktop) ---------- */
+.lambe {
+  display: none;
+}
+
+/* ---------- Pedido pronto ---------- */
+.pronto {
+  display: grid;
+  gap: 40px;
+}
+.pronto h1 {
+  max-width: 5em;
+  margin: 16px 0 0;
+  font-family: var(--font-titulo), serif;
+  font-weight: 900;
+  font-size: 45px;
+  line-height: 1;
+}
+.bilhete {
+  position: relative;
+  padding: 24px 20px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 8px 18px #330d0d59;
+}
+.fitaBilhete {
+  position: absolute;
+  left: calc(50% - 60px);
+  top: -18px;
+  width: 120px;
+  height: 34px;
+  rotate: 2deg;
+}
+.recado {
+  margin: 8px 0 0;
+  font-family: var(--font-numero), sans-serif;
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .contato {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .pronto h1 {
+    max-width: none;
+    font-size: 72px;
+  }
+  .bilhete {
+    max-width: 460px;
+    padding: 26px 28px 30px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .soCelular {
+    display: none;
+  }
+  .conteudo.conteudo {
+    padding-bottom: 48px;
+  }
+  .campo input,
+  .campo textarea,
+  .anexar {
+    font-size: 19px;
+  }
+  .campo textarea {
+    height: 130px;
+  }
+  .enviar.enviar {
+    display: inline-flex;
+  }
+
+  .lambe {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 380px;
+    padding: 24px 24px 28px;
+    background: var(--papel);
+    box-shadow: 0 8px 18px #330d0d59;
+    color: var(--tinta);
+  }
+  .semFoto {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 300px;
+    background: #9e998f;
+    font-family: var(--font-texto), sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .funcao {
+    padding: 5px 10px 3px;
+    background: var(--tinta);
+    color: var(--papel);
+    font-family: var(--font-texto), sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .lambe h2 {
+    margin: 0;
+    font-family: var(--font-titulo), serif;
+    font-weight: 900;
+    font-size: clamp(54px, 4.6vw, 66px);
+    line-height: 0.92;
+    letter-spacing: -0.005em;
+  }
+  .lambe ol {
+    display: grid;
+    gap: 18px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: passo;
+  }
+  .lambe li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    align-items: center;
+    gap: 14px;
+    counter-increment: passo;
+    font-family: var(--font-texto), sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--tinta-suave);
+  }
+  .lambe li::before {
+    content: counter(passo);
+    font-family: var(--font-numero), sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    line-height: 1.2;
+    color: var(--poste-vermelho);
+  }
+
+  .pronto {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+    gap: 96px 40px;
+    max-width: 1140px;
+  }
+  .pronto h1 {
+    grid-column: 1 / -1;
+    margin-top: 22px;
+    font-size: min(130px, 9vw);
+  }
+  .pronto > :last-child {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+  .bilhete {
+    grid-area: 2 / 2;
+    margin-top: 110px;
+  }
+  .recado {
+    font-size: 28px;
+  }
+}

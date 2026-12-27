@@ -38,7 +38,7 @@
   width: 1075px;
   height: 1075px;
 }
-/* Quase lá: manchas e palavra em outra posição (Figma 98:637) */
+/* Manchas menores: Quase lá, Orçar, Ideia enviada, 404 e Privacidade (Figma 98:637, 98:510, 98:691, 159:1021, 159:1049) */
 .recibo1 {
   left: -612px;
   top: -558px;
@@ -57,10 +57,44 @@
   width: 954px;
   height: 954px;
 }
-.palavraRecibo {
-  left: 947px !important;
-  top: 494px !important;
-  font-size: 285px !important;
+.muro[data-fundo="tattoo"] .recibo2 {
+  top: 480px;
+}
+.muro[data-fundo="tattoo"] .reciboBrilho {
+  top: 30px;
+}
+.muro[data-fundo="ops"] .reciboBrilho {
+  top: -131px;
+  opacity: 0.45;
+}
+.muro[data-fundo="papel"] .recibo1,
+.muro[data-fundo="papel"] .recibo2 {
+  left: calc(50% - 720px);
+  top: -180px;
+}
+.muro[data-fundo="papel"] .reciboBrilho {
+  left: calc(50% - 477px);
+  top: -180px;
+}
+@media (max-width: 1023px) {
+  .muro[data-fundo] .recibo1,
+  .muro[data-fundo] .recibo2 {
+    left: -372px;
+    top: -350px;
+    width: 800px;
+    height: 800px;
+  }
+  .muro[data-fundo] .recibo2 {
+    left: auto;
+    right: -400px;
+    top: 440px;
+  }
+  .muro[data-fundo] .reciboBrilho {
+    left: calc(50% - 288px);
+    top: 30px;
+    width: 576px;
+    height: 576px;
+  }
 }
 .palavra {
   position: absolute;
@@ -95,8 +129,6 @@
   font-size: 16px;
   line-height: 1.2;
   color: var(--vermelho-claro);
-  transform: none;
-  transform-origin: left;
 }
 
 /* ---------- Layout ---------- */
@@ -118,9 +150,6 @@
   position: relative;
   isolation: isolate;
   color: var(--tinta);
-}
-.ficha {
-  transform: none;
 }
 .papelFicha,
 .papelComanda,
@@ -550,7 +579,6 @@
 /* ---------- Comanda ---------- */
 .comanda {
   margin-top: 0;
-  transform: none;
   background: var(--papel);
 }
 .papelComanda {
@@ -783,7 +811,6 @@
   background: var(--papel);
   color: var(--tinta);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-  transform: rotate(-0.6deg);
   margin-top: 80px;
 }
 .voou::backdrop {
@@ -906,9 +933,7 @@
 .recibo {
   position: relative;
   isolation: isolate;
-  margin-top: 100px;
   color: var(--tinta);
-  transform: rotate(-1deg);
   margin: 48px 6px 0;
 }
 .papelRecibo {
@@ -1032,6 +1057,23 @@
     top: 596px;
     font-size: 360px;
   }
+  .muro[data-fundo="recibo"] .palavra {
+    left: 947px;
+    top: 494px;
+    font-size: 285px;
+  }
+  .muro[data-fundo="tattoo"] .palavra {
+    left: 736px;
+  }
+  .muro[data-fundo="ops"] .palavra {
+    left: 1075px;
+    top: 460px;
+    font-size: 315px;
+  }
+  .muro[data-fundo="papel"] .palavra {
+    left: calc(50% - 380px);
+    top: 0;
+  }
   .titulo {
     font-size: 94px;
     letter-spacing: -0.94px;
@@ -1039,7 +1081,6 @@
   .subtitulo {
     margin: 66px 0 30px 3px;
     font-size: clamp(19px, 1.88vw, 27px);
-    transform: rotate(2deg);
   }
   .soDesktop {
     display: inline;
@@ -1049,9 +1090,6 @@
   }
   .grid {
     display: grid;
-  }
-  .ficha {
-    transform: rotate(0.6deg);
   }
   .fichaConteudo {
     gap: 36px;
@@ -1117,7 +1155,6 @@
   }
   .comanda {
     margin-top: 8px;
-    transform: rotate(-1.6deg);
     background: none;
   }
   .papelComanda {
@@ -1172,7 +1209,6 @@
   }
   .recibo {
     margin: 100px 0 0;
-    transform: rotate(-2deg);
   }
   .reciboQuando {
     font-size: 47px;

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { normalizaWhatsapp } from "@/lib/formato";
 import { agendaDoProfissional, diaLocal } from "@/lib/horarios";
 
 async function barbeiroEServico(profissionalId: string, servicoId: string) {
@@ -27,13 +28,6 @@ export type PedidoInput = {
 };
 
 export type PedidoResultado = { erro: string } | { voou: true; sugestoes: string[] };
-
-/** Só dígitos com DDI 55. Aceita "(53) 9 8102-8496", "53981028496", "+55 53 ...". */
-function normalizaWhatsapp(bruto: string) {
-  let d = String(bruto).replace(/\D/g, "");
-  if (d.length === 10 || d.length === 11) d = "55" + d;
-  return /^55\d{10,11}$/.test(d) ? d : null;
-}
 
 function lerAniversario(bruto: string) {
   const m = /^(\d{1,2})\/(\d{1,2})$/.exec(String(bruto).trim());

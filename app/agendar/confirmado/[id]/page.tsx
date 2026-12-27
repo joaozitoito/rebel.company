@@ -25,7 +25,7 @@ export default function ConfirmadoPage({ params }: PageProps<"/agendar/confirmad
   return (
     <>
       <Header />
-      <Muro palavra="Valeu" recibo>
+      <Muro palavra="Valeu" fundo="recibo">
         <Suspense fallback={<p className={s.carregandoPagina}>Buscando tua comanda…</p>}>
           <Comanda params={params} />
         </Suspense>

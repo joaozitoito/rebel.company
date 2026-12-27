@@ -9,7 +9,7 @@ export default function Header({ home = false }: { home?: boolean }) {
   return (
     <header className={s.header}>
       <Link href="/" aria-label="Rebel.co, início" className={s.inicio}>
-        <img src="/rebel/logo.svg" alt="" width={184} height={29} className={s.logo} />
+        <img src="/rebel/logo.svg" alt="" width={132} height={29} className={s.logo} />
       </Link>
       {home ? (
         <>

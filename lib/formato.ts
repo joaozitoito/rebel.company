@@ -26,3 +26,10 @@ export const nomeMes = (dia: string) => MESES[partes(dia).mes];
 export const ddmm = (dia: string) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 /** "2026-11-24" -> "ter, 24/11" */
 export const diaCurto = (dia: string) => `${semana(dia)}, ${ddmm(dia)}`;
+
+/** Só dígitos com DDI 55. Aceita "(53) 9 8102-8496", "53981028496", "+55 53 ...". */
+export function normalizaWhatsapp(bruto: string) {
+  let d = String(bruto).replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) d = "55" + d;
+  return /^55\d{10,11}$/.test(d) ? d : null;
+}

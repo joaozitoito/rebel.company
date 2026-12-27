@@ -28,3 +28,4 @@ npm test
 - `prisma/schema.prisma`: modelo de dados. A regra "um profissional não tem dois agendamentos ativos sobrepostos" é uma `EXCLUDE` constraint em `prisma/migrations/0_init/migration.sql`.
 - `lib/horarios.ts`: cálculo dos horários livres.
 - `app/agendar/`: fluxo de agendamento do cliente.
+- `app/orcar/`: orçamento de tattoo (salva o pedido e monta a mensagem pro WhatsApp do Emerson). Regras em `lib/orcamento.ts`.

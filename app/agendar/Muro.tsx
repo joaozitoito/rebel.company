@@ -4,11 +4,15 @@ import l from "@/components/Luzes.module.css";
 import s from "./agendar.module.css";
 
 /** Fundo vermelho das páginas internas: manchas desfocadas + palavra gigante em caligrafia. */
-export default function Muro(p: { palavra: string; recibo?: boolean; children: React.ReactNode }) {
+export default function Muro(p: {
+  palavra: string;
+  fundo?: "recibo" | "tattoo" | "ops" | "papel";
+  children: React.ReactNode;
+}) {
   return (
-    <main className={s.muro}>
+    <main className={s.muro} data-fundo={p.fundo}>
       <Luzes className={s.fundo}>
-        {p.recibo ? (
+        {p.fundo ? (
           <>
             <img src="/rebel/mancha-recibo.svg" alt="" className={`${l.luz} ${s.recibo1}`} />
             <img src="/rebel/mancha-recibo.svg" alt="" className={`${l.luz} ${s.recibo2}`} />
@@ -21,7 +25,7 @@ export default function Muro(p: { palavra: string; recibo?: boolean; children: R
             <img src="/rebel/mancha-brilho.svg" alt="" className={`${l.luz} ${s.brilho}`} />
           </>
         )}
-        <span className={`${s.palavra} ${p.recibo ? s.palavraRecibo : ""}`}>{p.palavra}</span>
+        <span className={s.palavra}>{p.palavra}</span>
       </Luzes>
       <div className={s.conteudo}>{p.children}</div>
     </main>

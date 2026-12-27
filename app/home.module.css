@@ -253,7 +253,6 @@
   color: var(--tinta-suave);
   font-family: var(--font-numero), sans-serif;
   text-transform: uppercase;
-  rotate: -2deg;
 }
 .horariosCard h2 {
   display: flex;
@@ -410,7 +409,6 @@
 .placa {
   position: relative;
   margin: 52px 2px 0;
-  rotate: 1deg;
 }
 .placaConteudo {
   padding: 28px 22px 26px;
@@ -846,7 +844,7 @@
   line-height: 1.2;
 }
 .rodapeLogo {
-  width: 255px;
+  width: 183px;
   max-width: 100%;
   height: auto;
 }
@@ -1283,7 +1281,7 @@
   }
   .rodapeLogo {
     grid-column: 1 / -1;
-    width: 237px;
+    width: 170px;
   }
   .colunas small {
     margin-top: 8px;
@@ -1392,7 +1390,6 @@
   .horariosCard {
     padding: 52px 30px 30px;
     border-radius: 22px;
-    rotate: -3deg;
   }
   .horariosCard h2 {
     font-size: 64px;
@@ -1461,7 +1458,6 @@
   .placa {
     grid-area: 1 / 2 / -1 / 2;
     margin: 0;
-    rotate: 1.2deg;
   }
   .placaConteudo {
     padding: 46px 32px 44px;
@@ -1633,7 +1629,7 @@
   }
   .rodapeLogo {
     grid-column: auto;
-    width: min(237px, 18vw);
+    width: min(170px, 13vw);
   }
   .colunas h2 {
     margin-bottom: 8px;
@@ -1789,9 +1785,13 @@
       animation-timeline: --secao;
     }
     .folha,
-    .historia,
-    .achar,
     .placa {
+      animation: sobe ease-out both; /* sem girar: linha fina inclinada serrilha */
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    .historia,
+    .achar {
       animation: cola ease-out both;
       animation-timeline: view();
       animation-range: entry 0% cover 28%;
@@ -1877,7 +1877,7 @@
     transform: translateY(-5px);
   }
   to {
-    transform: translateY(5px) rotate(0.8deg);
+    transform: translateY(5px);
   }
 }
 @keyframes roda {

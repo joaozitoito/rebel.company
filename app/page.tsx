@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { type CSSProperties, Fragment, type ReactNode, Suspense } from "react";
 import Header from "@/components/Header";
-import { INSTAGRAM, MAPA, ORCAR_TATTOO, QUERO_FLASH, WHATSAPP_CASA } from "@/lib/casa";
+import { INSTAGRAM, MAPA, WHATSAPP_CASA } from "@/lib/casa";
 import { db } from "@/lib/db";
 import { reais } from "@/lib/formato";
 import Fundo from "./Fundo";
@@ -27,7 +27,7 @@ export default function Home() {
       <Rodape />
       <div className={s.barraFixa}>
         <Botao href="/agendar" cor="vermelho">Corte</Botao>
-        <Botao href={ORCAR_TATTOO} cor="papel">Tattoo</Botao>
+        <Botao href="/orcar" cor="papel">Tattoo</Botao>
       </div>
     </>
   );
@@ -40,7 +40,7 @@ const vars = (v: Record<`--${string}`, string>) => v as CSSProperties;
 
 function Botao(p: { href: string; cor: "vermelho" | "tinta" | "papel"; children: ReactNode }) {
   return (
-    <Link href={p.href} className={`${s.botao} ${s[p.cor]}`} {...(p.href.startsWith("http") && externo)}>
+    <Link href={p.href} className={`${s.botao} ${s[p.cor]}`}>
       {p.children}
       <img src={p.cor === "papel" ? "/rebel/seta-tinta.svg" : "/rebel/seta.svg"} alt="" width={26} height={26} />
     </Link>
@@ -100,7 +100,7 @@ function Hero() {
         </p>
         <div className={s.botoes}>
           <Botao href="/agendar" cor="papel">Agendar corte</Botao>
-          <Botao href={ORCAR_TATTOO} cor="tinta">Orçar tattoo</Botao>
+          <Botao href="/orcar" cor="tinta">Orçar tattoo</Botao>
         </div>
         <div className={s.horarios}>
           <div className={s.horariosCard}>
@@ -272,7 +272,7 @@ function Equipe() {
             </div>
             <Fita em="topo" />
           </Link>
-          <a href={ORCAR_TATTOO} {...externo} className={s.lambe} style={vars({ "--r": "1.3deg" })}>
+          <Link href="/orcar" className={s.lambe} style={vars({ "--r": "1.3deg" })}>
             <Papel nome="emerson" />
             <Foto />
             <div>
@@ -284,7 +284,7 @@ function Equipe() {
               <b>Falar no WhatsApp →</b>
             </div>
             <Fita em="topo" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>
@@ -304,7 +304,7 @@ function Flash() {
     <section id="flash" className={`${s.secao} ${s.creme}`}>
       <Fundo secao="flash" />
       <div className={`${s.palco} ${s.flash}`}>
-        <div className={s.folha} style={vars({ "--r": "-0.3deg" })}>
+        <div className={s.folha} style={vars({ "--r": "0deg" })}>
           <Papel nome="flash" />
           <div className={s.folhaTopo}>
             <div>
@@ -331,7 +331,7 @@ function Flash() {
             })}
           </ul>
           <div className={s.folhaBase}>
-            <Botao href={QUERO_FLASH} cor="tinta">Quero um flash</Botao>
+            <Botao href="/orcar" cor="tinta">Quero um flash</Botao>
             <p className={`${s.rotulo} ${s.soDesktop}`}>valor e tamanho direto com o Emerson · parcela no cartão</p>
           </div>
           <Fita em="supEsq" />
@@ -444,7 +444,7 @@ function Agenda() {
         </p>
         <div className={s.botoes}>
           <Botao href="/agendar" cor="tinta">Agendar corte</Botao>
-          <Botao href={ORCAR_TATTOO} cor="papel">Orçar tattoo</Botao>
+          <Botao href="/orcar" cor="papel">Orçar tattoo</Botao>
         </div>
       </div>
     </section>
@@ -490,9 +490,9 @@ function Rodape() {
             </a>
           </div>
         </div>
-        {/* shortcut: sem o link "Privacidade" do Figma até a página /privacidade existir. */}
         <div className={s.rodapeBase}>
           <span>© 2026 Rebel.co · Pelotas — RS</span>
+          <Link href="/privacidade">Privacidade</Link>
           <span>Movimento ✦ Personalidade ✦ Estilo</span>
         </div>
       </div>
