@@ -199,6 +199,8 @@
   text-transform: uppercase;
 }
 .assinatura {
+  display: flex;
+  flex-direction: column;
   height: 1.59em;
   margin: 4px 0 0 -0.05em;
   font-family: var(--font-script), cursive;
@@ -208,11 +210,12 @@
   white-space: nowrap;
 }
 .assinatura span {
-  display: block;
   width: max-content;
+  margin: -0.4em;
+  padding: 0.4em; /* folga pra máscara da abertura não cortar as pontas da letra cursiva */
 }
 .assinatura span + span {
-  margin: -0.326em 0 0 0.49em;
+  margin: -0.726em -0.4em -0.4em 0.09em;
   font-size: 0.78em;
 }
 .heroTitulo {
@@ -991,7 +994,7 @@
     font-size: 17.6vw;
   }
   .assinatura span + span {
-    margin: -0.408em 0 0 0.172em;
+    margin: -0.808em -0.4em -0.4em -0.228em;
     font-size: 1em;
   }
   .heroTitulo {
@@ -1696,55 +1699,42 @@
 
 /* ==================== Movimento (HANDOFF seção 5) ==================== */
 @media (prefers-reduced-motion: no-preference) {
-  /* Abertura (Figma 98:733 e 99:607): 0,4s só com o vermelho, aí tudo entra junto na mola "Bouncy" (600/15).
-     Navegador sem linear() mostra o hero parado, já no lugar. */
-  .hero {
-    --mola: 1.1s 0.4s
-      linear(
-        0, 0.191, 0.608, 1.024, 1.291, 1.363, 1.281, 1.126, 0.979, 0.888, 0.869, 0.903, 0.96, 1.012,
-        1.042, 1.047, 1.034, 1.012, 0.994, 0.984, 0.983, 0.989, 0.996, 1.003, 1.006, 1.006, 1.004, 1.001,
-        0.999, 0.998, 0.998, 0.999, 1, 1, 1.001, 1.001, 1, 1, 1, 1, 1
-      )
-      both;
-    --acende: 0.1s 0.4s linear both; /* fora da mola, senão a transparência pisca */
-  }
+  /* Abertura: o nome se escreve, depois o resto surge devagar, um de cada vez.
+     Mais calma que a mola do protótipo (Figma 98:733 e 99:607), a pedido da casa. */
   .assinatura span {
-    --de: -200px;
-    animation: entra var(--mola), acende var(--acende);
+    mask: linear-gradient(105deg, #000 42%, #0000 56%) 0 0 / 250% 100% no-repeat;
+    animation: escreve 1.8s 0.3s cubic-bezier(0.3, 0, 0.4, 1) both;
   }
   .assinatura span + span {
-    --de: 200px;
+    animation-delay: 1.2s;
   }
   .heroTitulo,
   .manifesto,
   .hero .botoes,
+  .horarios,
   .endereco {
-    animation: sobe var(--mola), acende var(--acende);
+    animation: aparece 1.4s 1.9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  }
+  .manifesto {
+    animation-delay: 2.3s;
+  }
+  .hero .botoes {
+    animation-delay: 2.7s;
   }
   .horarios {
-    --de: 420px;
-    animation: gira var(--mola);
+    animation-delay: 3s;
+  }
+  .endereco {
+    animation-delay: 3.3s;
   }
   .toggle img:first-child:not(:only-child) {
-    animation: desliga 0.3s 1.6s both;
+    animation: desliga 0.5s 4.2s both;
   }
   .toggle img + img {
-    animation: liga 0.3s 1.6s both;
+    animation: liga 0.5s 4.2s both;
   }
   .horariosCard dl > div:nth-child(2) .toggle img {
-    animation-delay: 1.9s;
-  }
-
-  @media (min-width: 1001px) {
-    .assinatura span {
-      --de: -260px;
-    }
-    .assinatura span + span {
-      --de: 260px;
-    }
-    .horarios {
-      --de: 560px;
-    }
+    animation-delay: 4.6s;
   }
 
   /* Vida própria: roda sozinho, sem mouse nem scroll. Usa transform; as entradas usam translate/rotate. */
@@ -1859,29 +1849,15 @@
   }
 }
 
-@keyframes entra {
+@keyframes escreve {
   from {
-    translate: var(--de) 0;
-  }
-}
-@keyframes acende {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+    mask-position: 100% 0;
   }
 }
 @keyframes sobe {
   from {
     opacity: 0;
     translate: 0 40px;
-  }
-}
-@keyframes gira {
-  from {
-    translate: var(--de) 40px;
-    rotate: -15deg;
   }
 }
 @keyframes liga {
