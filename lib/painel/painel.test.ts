@@ -37,8 +37,8 @@ const horas = (ds: Date[]) => ds.map((d) => new Date(+d - 3 * 3600e3).toISOStrin
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: AGORA });
-  for (const m of readdirSync("prisma/migrations").filter((x) => /^\d/.test(x)).sort())
-    await pg.exec(readFileSync(`prisma/migrations/${m}/migration.sql`, "utf8"));
+  for (const m of readdirSync("netlify/database/migrations").filter((x) => /^\d/.test(x)).sort())
+    await pg.exec(readFileSync(`netlify/database/migrations/${m}/migration.sql`, "utf8"));
   await servidor.start();
   // O PGlite atende uma conexão por vez.
   const url = `postgresql://postgres@${servidor.getServerConn()}/postgres`;
@@ -132,6 +132,16 @@ test("login: senha certa entra, sessão vence e sair derruba", async () => {
   await expect(acoes.sair()).rejects.toThrow("redirect /painel/entrar");
   cookie.forEach((v, k) => pote.set(k, v)); // cookie copiado não volta a valer
   expect(await sessao.usuarioAtual()).toBeNull();
+});
+
+test("primeiro acesso nasce das variáveis só com o banco sem ninguém", async () => {
+  vi.stubEnv("PAINEL_EMAIL", "Dono@Rebel.com");
+  vi.stubEnv("PAINEL_SENHA", "senha-do-dono");
+  expect(await sessao.autentica("dono@rebel.com", "senha-do-dono")).toBeNull(); // já existe usuário
+  await db.usuario.deleteMany();
+  expect(await sessao.autentica("dono@rebel.com", "chute-errado")).toBeNull();
+  expect(await sessao.autentica("dono@rebel.com", "senha-do-dono")).toMatchObject({ email: "dono@rebel.com" });
+  vi.unstubAllEnvs();
 });
 
 test("dez senhas erradas travam por 15 minutos, mesmo juntas", async () => {

@@ -4,7 +4,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { beforeAll, describe, expect, it } from "vitest";
 
-const sql = readFileSync(new URL("./migrations/0_init/migration.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../netlify/database/migrations/00_init/migration.sql", import.meta.url), "utf8");
 let pg: PGlite;
 let n = 0;
 

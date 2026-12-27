@@ -1,0 +1,7 @@
+# O banco nasce porque @netlify/database está no package.json; as migrations rodam sozinhas a cada deploy.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -16,6 +16,7 @@ const tinos = Tinos({ weight: "400", subsets: ["latin"], variable: "--font-nav" 
 export const metadata: Metadata = {
   title: "Rebel · Barbearia e Tattoo",
   description: "Corte atemporal. Arte que marca. Pelotas – RS.",
+  robots: { index: false }, // endereço de teste: tirar quando divulgar, senão o Google não acha
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

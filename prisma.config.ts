@@ -8,8 +8,7 @@ try {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
-    path: "prisma/migrations",
-    seed: "tsx prisma/seed.ts",
+    path: "netlify/database/migrations", // pasta que a Netlify aplica no deploy
   },
   datasource: {
     url: process.env.DATABASE_URL ?? "",

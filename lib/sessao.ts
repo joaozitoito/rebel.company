@@ -26,9 +26,19 @@ async function confereSenha(senha: string, guardada: string) {
 // E-mail que não existe gasta o mesmo tempo de um que existe: a demora não entrega quem tem conta.
 const HASH_FALSO = `${"0".repeat(32)}:${"0".repeat(128)}`;
 
+/** Banco ainda sem ninguém: o primeiro acesso nasce de PAINEL_EMAIL e PAINEL_SENHA. Depois disso, não valem mais nada. */
+async function primeiroAcesso() {
+  const email = process.env.PAINEL_EMAIL?.trim().toLowerCase();
+  const senha = process.env.PAINEL_SENHA ?? "";
+  if (!email || senha.length < 10 || (await db.usuario.count())) return;
+  // skipDuplicates: dois logins ao mesmo tempo não brigam pelo mesmo e-mail
+  await db.usuario.createMany({ data: { nome: "Rebel", email, senhaHash: await hashSenha(senha) }, skipDuplicates: true });
+}
+
 /** Confere e-mail e senha. Dez erros seguidos travam a conta por 15 minutos. */
 export async function autentica(email: string, senha: string) {
   email = email.trim().toLowerCase();
+  await primeiroAcesso();
   await db.usuario.updateMany({
     where: { email, travadoAte: { lt: new Date() } },
     data: { tentativas: 0, travadoAte: null },
