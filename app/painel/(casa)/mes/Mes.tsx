@@ -41,12 +41,10 @@ export default function Mes(p: DoMes & { faturado: number; previsto: number; ago
             <h2 className={`${s.placa} text-2xl lg:text-[26px]`}>{titulo}</h2>
             {setas[1]}
           </div>
-          <button
-            className={`${s.primario} ${s.soComputador} !w-auto`}
-            onClick={() => abrir({ tipo: "novo", casa: p, dia: escolhido })}
-          >
-            + Novo horário
-          </button>
+          <div className={`flex gap-2.5 ${s.soComputador}`}>
+            <Link className={s.secundario} href="/painel/bloqueios">Bloquear horário</Link>
+            <button className={s.primario} onClick={() => abrir({ tipo: "novo", casa: p, dia: escolhido })}>+ Novo horário</button>
+          </div>
         </div>
 
         <Celular {...{ dias, mes, hoje, escolhido }} escolher={setEscolhido} />

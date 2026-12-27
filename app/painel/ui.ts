@@ -4,7 +4,7 @@ const botao =
 export const primario = `${botao} border-vermelho bg-vermelho text-papel shadow-[2px_2px_0_#111]`;
 /** Botão que confirma algo bom: aprovar, sinal pago, concluir. */
 export const positivo = `${botao} border-verde bg-verde text-papel shadow-[2px_2px_0_#111]`;
-export const secundario = `${botao} border-tinta bg-papel-claro`;
+export const secundario = `${botao} border-tinta bg-papel-claro whitespace-nowrap`;
 export const perigo =
   "text-vermelho";
 export const linkVermelho =

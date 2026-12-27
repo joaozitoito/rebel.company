@@ -269,9 +269,10 @@ export async function cancelar(id: string) {
   await muda(id, [...STATUS_ATIVOS], { status: "CANCELADO" });
 }
 
-/** Quem já está marcado (cabelo e tattoo) num intervalo: aparece antes e depois de bloquear. */
+/** Quem ainda vem (cabelo e tattoo) num intervalo: aparece antes e depois de bloquear. */
 export async function marcadosEm(profissionalId: string | null, p: { inicio: Date; fim: Date }) {
-  const where = { ...(profissionalId && { profissionalId }), ...encosta(p) };
+  const agora = new Date();
+  const where = { ...(profissionalId && { profissionalId }), ...encosta({ ...p, inicio: p.inicio > agora ? p.inicio : agora }) };
   const [cabelo, tattoo] = await Promise.all([
     db.agendamento.findMany({ where: { ...where, status: ATIVOS }, include: COM_TUDO, orderBy: { inicio: "asc" } }),
     db.sessaoTattoo.findMany({
@@ -283,7 +284,7 @@ export async function marcadosEm(profissionalId: string | null, p: { inicio: Dat
   const remarcar = (x: { inicio: Date }) =>
     `Precisei mexer na agenda e o teu horário de ${quando(x.inicio)} não vai dar. Qual outro dia fica bom pra ti?`;
   return [
-    ...cabelo.map((x) => ({ tipo: "cabelo" as const, id: x.id, inicio: x.inicio, nome: x.cliente.nome, oQue: x.servico.nome, whatsapp: mensagemPara(x.cliente, remarcar(x)) })),
-    ...tattoo.map((x) => ({ tipo: "tattoo" as const, id: x.id, inicio: x.inicio, nome: x.pedido.cliente.nome, oQue: x.pedido.ideia, whatsapp: mensagemPara(x.pedido.cliente, remarcar(x)) })),
+    ...cabelo.map((x) => ({ tipo: "cabelo" as const, id: x.id, profissionalId: x.profissionalId, inicio: x.inicio, fim: x.fim, nome: x.cliente.nome, oQue: x.servico.nome, whatsapp: mensagemPara(x.cliente, remarcar(x)) })),
+    ...tattoo.map((x) => ({ tipo: "tattoo" as const, id: x.id, profissionalId: x.profissionalId, inicio: x.inicio, fim: x.fim, nome: x.pedido.cliente.nome, oQue: x.pedido.ideia, whatsapp: mensagemPara(x.pedido.cliente, remarcar(x)) })),
   ];
 }

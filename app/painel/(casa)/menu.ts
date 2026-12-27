@@ -9,7 +9,7 @@ export const AGENDA: Item[] = [
 export const CASA: Item[] = [
   { rotulo: "Clientes", href: "/painel/clientes", pronta: true },
   { rotulo: "Serviços & preços", href: "/painel/servicos", pronta: true },
-  { rotulo: "Bloqueios e folgas", href: "/painel/bloqueios", pronta: false },
+  { rotulo: "Bloqueios e folgas", href: "/painel/bloqueios", pronta: true },
   { rotulo: "Financeiro", href: "/painel/financeiro", pronta: false },
 ];
 /** Barra de baixo no celular: ali os pedidos de cabelo têm aba própria. */

@@ -360,7 +360,15 @@ test("bloquear mostra quem já estava marcado e fecha o site", async () => {
   expect(certo(await acoes.quemPega(b))).toHaveLength(1);
   const feito = certo(await acoes.bloquear(b));
   expect(feito.marcados[0].nome).toBe("Caio Nunes");
-  expect((await dados.lerBloqueiosEFeriados()).bloqueios[0]).toMatchObject({ criadoPor: "Guizzy", motivo: "curso" });
+  certo(await acoes.bloquear({ profissionalId: "emerson", dia: "2026-12-05" }));
+  await db.feriado.create({ data: { dia: "2026-12-05", nome: "Teste" } });
+  const lista = await dados.lerBloqueiosEFeriados();
+  const doGuizzy = lista.bloqueios.find((x) => x.profissionalId === "guizzy")!;
+  expect(doGuizzy).toMatchObject({ criadoPor: "Guizzy", motivo: "curso", marcados: [{ nome: "Caio Nunes" }] });
+  expect(lista.bloqueios.find((x) => x.profissionalId === "emerson")!.marcados).toEqual([]);
+  expect(lista.feriados[0].marcados).toHaveLength(1);
+  certo(await acoes.decidirFeriado("2026-12-05", true));
+  expect((await dados.lerBloqueiosEFeriados()).feriados[0].marcados).toEqual([]);
   const { agendaDoProfissional } = await import("@/lib/horarios");
   const [dia] = await agendaDoProfissional(db, "guizzy", "corte", ["2026-12-05"]);
   expect(horas(dia.livres.map((x) => new Date(x))).at(-1)).toBe("11:15");

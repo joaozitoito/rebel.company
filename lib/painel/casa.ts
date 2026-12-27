@@ -158,9 +158,11 @@ export async function desbloquear(id: string) {
   await db.bloqueio.deleteMany({ where: { id: String(id) } });
 }
 
+/** Cada bloqueio e feriado fechado vem com quem ainda está marcado em cima: a lista só esvazia remarcando. */
 export async function bloqueiosEFeriados() {
   const hoje = diaLocal(new Date());
-  const [bloqueios, feriados] = await Promise.all([
+  const [equipe, bloqueios, feriados] = await Promise.all([
+    db.profissional.findMany({ where: { ativo: true }, orderBy: [{ funcao: "asc" }, { nome: "asc" }] }),
     db.bloqueio.findMany({
       where: { fim: { gt: new Date() } },
       include: { profissional: true },
@@ -168,7 +170,15 @@ export async function bloqueiosEFeriados() {
     }),
     db.feriado.findMany({ where: { dia: { gte: hoje, lte: somaDias(hoje, 90) } }, orderBy: { dia: "asc" } }),
   ]);
-  return { bloqueios, feriados };
+  const fim = new Date(Math.max(+periodo(hoje, somaDias(hoje, 90)).fim, ...bloqueios.map((b) => +b.fim)));
+  const marcados = await marcadosEm(null, { inicio: new Date(), fim });
+  const pega = (p: { inicio: Date; fim: Date }, quem: string | null = null) =>
+    marcados.filter((m) => m.inicio < p.fim && m.fim > p.inicio && (!quem || m.profissionalId === quem));
+  return {
+    equipe: equipe.map(({ id, nome }) => ({ id, nome })),
+    bloqueios: bloqueios.map((b) => ({ ...b, marcados: pega(b, b.profissionalId) })),
+    feriados: feriados.map((f) => ({ ...f, marcados: f.abre ? [] : pega(periodo(f.dia, f.dia)) })),
+  };
 }
 
 /** Fechar devolve quem já estava marcado no dia. */

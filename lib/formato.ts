@@ -55,6 +55,12 @@ export const deAte = (de: string, ate: string) =>
   nomeMes(de) === nomeMes(ate)
     ? `${numeroDia(de)} a ${numeroDia(ate)} de ${nomeMes(ate)}`
     : `${numeroDia(de)} de ${nomeMes(de).slice(0, 3)} a ${numeroDia(ate)} de ${nomeMes(ate).slice(0, 3)}`;
+/** "sáb, 28/11 · 18:00 às 19:00", "sáb, 28/11 · dia inteiro", "10/12 a 14/12" */
+export function periodoFalado(p: { inicio: Date; fim: Date }) {
+  const [de, ate] = [diaLocal(p.inicio), diaLocal(new Date(+p.fim - 1))];
+  if (de !== ate) return `${ddmm(de)} a ${ddmm(ate)}`;
+  return `${diaCurto(de)} · ${diaLocal(p.fim) > de && hora(p.inicio) === "00:00" ? "dia inteiro" : `${hora(p.inicio)} às ${hora(p.fim)}`}`;
+}
 /** "agora", "há 12 min", "há 2 h", "ontem", "há 5 dias" */
 export function haQuanto(d: Date, agora: Date) {
   const min = Math.floor((+agora - +d) / 60_000);

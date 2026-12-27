@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- foto do cliente, vem do banco */
 "use client";
 
+import Link from "next/link";
 import { type DragEvent, useState } from "react";
 import { ddmm, deAte, haQuanto, hora, horaCurta, numeroDia, semana } from "@/lib/formato";
 import { diaLocal, somaDias } from "@/lib/horarios";
@@ -56,6 +57,7 @@ export default function Tattoo(p: Props) {
             <Numero n={sessoes.length}>{sessoes.length === 1 ? "tattoo na semana" : "tattoos na semana"}</Numero>
             <Numero n={p.esperandoSinal} alerta>esperando sinal</Numero>
             <Numero n={pedidosNovos} alerta>{pedidosNovos === 1 ? "pedido novo" : "pedidos novos"}</Numero>
+            <Link className={`${s.secundario} !w-auto`} href="/painel/bloqueios">Bloquear horário</Link>
             <button className={`${s.primario} !w-auto`} onClick={() => marcar()}>+ Nova sessão</button>
           </div>
         </div>
