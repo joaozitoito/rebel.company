@@ -183,7 +183,7 @@ function Quadro({ quadro, agora, hoje, abrir }: { quadro: Coluna[]; agora: Date;
       </div>
       <div className="flex flex-wrap gap-1.5 lg:hidden" role="group" aria-label="Etapa">
         {quadro.map((c) => (
-          <button key={c.status} aria-pressed={c.status === etapa} onClick={() => setEtapa(c.status)} className="min-h-11 rounded-2xl border border-tinta px-2.5 text-[13px] font-semibold aria-pressed:bg-tinta aria-pressed:text-papel">
+          <button key={c.status} aria-pressed={c.status === etapa} onClick={() => setEtapa(c.status)} className={s.pilula}>
             {ETAPAS[c.status]} <span className="font-normal opacity-75">{c.pedidos.length}</span>
           </button>
         ))}

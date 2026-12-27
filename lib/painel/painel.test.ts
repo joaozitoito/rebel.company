@@ -323,7 +323,19 @@ test("clientes: busca, sumidos, última visita e ficha", async () => {
   expect((await dados.lerClientes()).contagens).toEqual({ todos: 2, aniversario: 1, sumidos: 1, falta: 0 });
   await cria({ dia: "2026-11-27" }); // marcou de novo: não está sumido
   expect(await nomes({ filtro: "sumidos" })).toEqual([]);
-  expect(await dados.lerFicha("pedro")).toMatchObject({ visitas: 1, costumaIrCom: "Guizzy" });
+  expect(await dados.lerFicha("pedro")).toMatchObject({ visitas: 1, costumaIrCom: "Guizzy", aniversario: "2026-11-26" });
+  await db.cliente.create({ data: { nome: "João Ávila", whatsapp: "5553990001111" } });
+  expect([await nomes({ busca: "joao av" }), await nomes({ busca: "JOÃO" }), await nomes({ busca: "%" })]).toEqual([["João Ávila"], ["João Ávila"], []]);
+});
+
+test("ficha: histórico junta corte e tattoo, com cancelado e falta", async () => {
+  await cria({ dia: "2026-11-10", status: "CONCLUIDO", formaPagamento: "PIX" });
+  await cria({ dia: "2026-11-12", status: "CANCELADO" });
+  await cria({ dia: "2026-11-15", status: "FALTOU" });
+  certo(await acoes.marcarSessao({ ...sessaoNova, pedido }));
+  const { historico, visitas } = (await dados.lerFicha("caio"))!;
+  expect(historico.map((x) => [x.tattoo, x.status])).toEqual([[true, "ESPERANDO_SINAL"], [false, "FALTOU"], [false, "CANCELADO"], [false, "CONCLUIDO"]]);
+  expect(visitas).toBe(1);
 });
 
 test("salvar cliente: cria, edita e não deixa repetir WhatsApp", async () => {

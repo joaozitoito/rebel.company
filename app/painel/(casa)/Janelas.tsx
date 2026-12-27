@@ -20,7 +20,7 @@ export type Agendado = Omit<NoDia, "plano"> & { plano?: NoDia["plano"] };
 type Casa = Record<"barbeiros" | "servicos", { id: string; nome: string }[]>;
 
 export type Aberta =
-  | { tipo: "novo"; casa: Casa; dia: string; profissionalId?: string; hora?: string }
+  | { tipo: "novo"; casa: Casa; dia: string; cliente?: { id: string; nome: string }; profissionalId?: string; hora?: string }
   | { tipo: "detalhe"; a: Agendado; aniversario?: string; faltasParaCobrar?: number }
   | { tipo: "remarcar" | "recusar"; a: Agendado };
 
@@ -252,9 +252,9 @@ export function CampoCliente({ quem, mudar }: { quem: Quem; mudar: (q: Quem) => 
   );
 }
 
-function Novo(p: { casa: Casa; dia: string; hoje: string; profissionalId?: string; hora?: string; fechar: () => void }) {
+function Novo(p: { casa: Casa; dia: string; cliente?: { id: string; nome: string }; hoje: string; profissionalId?: string; hora?: string; fechar: () => void }) {
   const { barbeiros, servicos } = p.casa;
-  const [quem, setQuem] = useState(NINGUEM);
+  const [quem, setQuem] = useState<Quem>(p.cliente ? { ...NINGUEM, busca: p.cliente.nome, cliente: p.cliente } : NINGUEM);
   const [servicoId, setServicoId] = useState(servicos[0]?.id);
   const [profissionalId, setProfissionalId] = useState(p.profissionalId ?? barbeiros[0]?.id);
   const [quando, setQuando] = useState({ dia: p.dia < p.hoje ? p.hoje : p.dia, hora: p.hora ?? "" });
@@ -416,12 +416,16 @@ function Recusar({ a, hoje, fechar }: { a: Agendado; hoje: string; fechar: () =>
 }
 
 export const PAGOU = { PIX: "Pix", DINHEIRO: "Dinheiro", DEBITO: "Débito", CREDITO: "Crédito", PLANO: "Plano" } as const;
-const TOM: Record<string, string> = { PENDENTE: "espera", CONFIRMADO: "ok", CONCLUIDO: "feito" };
-const STATUS: Record<string, string> = {
+/** Sem tom = vermelho: não veio, cancelado, recusado. */
+export const TOM: Record<string, string> = { PENDENTE: "espera", ESPERANDO_SINAL: "espera", CONFIRMADO: "ok", CONCLUIDO: "feito" };
+export const STATUS: Record<string, string> = {
   PENDENTE: "pra aprovar",
   CONFIRMADO: "confirmado",
   CONCLUIDO: "concluído",
   FALTOU: "não veio",
+  CANCELADO: "cancelado",
+  RECUSADO: "recusado",
+  ESPERANDO_SINAL: "esperando sinal",
 };
 
 function Detalhe(p: {

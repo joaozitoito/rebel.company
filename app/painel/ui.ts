@@ -47,6 +47,8 @@ export const numeros =
   "-mt-3 text-[13px] text-tinta-suave [&_dd]:text-[15px] [&_dd]:font-bold [&_dd]:text-tinta [&>div]:flex [&>div]:justify-between [&>div]:border-t [&>div]:border-tinta [&>div]:pt-2 [&>div]:pb-4";
 export const aviso =
   "flex justify-between bg-ambar px-3.5 py-3 text-sm font-semibold text-tinta";
+export const pilula =
+  "flex min-h-11 items-center gap-1.5 rounded-2xl border border-tinta px-3 text-[13px] font-semibold aria-pressed:bg-tinta aria-pressed:text-papel aria-[current=true]:bg-tinta aria-[current=true]:text-papel lg:min-h-9";
 export const flutuante =
   "fixed right-4 bottom-[88px] z-10 rounded-full bg-vermelho px-[22px] py-4 font-placa text-lg leading-none font-black tracking-[0.04em] text-papel shadow-[0_6px_16px_#330d0d59] lg:hidden";
 export const ficha =

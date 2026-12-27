@@ -7,7 +7,7 @@ export const AGENDA: Item[] = [
   { rotulo: "Tatuagem · semana", aba: "Tattoo", href: "/painel/tattoo", conta: "tattoo", pronta: true },
 ];
 export const CASA: Item[] = [
-  { rotulo: "Clientes", href: "/painel/clientes", pronta: false },
+  { rotulo: "Clientes", href: "/painel/clientes", pronta: true },
   { rotulo: "Serviços & preços", href: "/painel/servicos", pronta: false },
   { rotulo: "Bloqueios e folgas", href: "/painel/bloqueios", pronta: false },
   { rotulo: "Financeiro", href: "/painel/financeiro", pronta: false },
