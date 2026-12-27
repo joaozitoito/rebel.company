@@ -2,25 +2,25 @@ import { db } from "@/lib/db";
 import type { FormaPagamento } from "@/lib/generated/prisma/enums";
 import { ddmm, hora } from "@/lib/formato";
 import { diaLocal, somaDias, STATUS_ATIVOS } from "@/lib/horarios";
-import { valorPrevisto } from "./agenda";
 import { doMes } from "./clientes";
 import { lerMes } from "./comum";
+import { cortesDoPlano } from "./planos";
 
 type Lancamento = {
   inicio: Date;
-  tipo: "cabelo" | "tattoo";
+  tipo: "cabelo" | "tattoo" | "plano"; // plano = a venda
   cliente: string;
   oQue: string;
   profissional: string;
   concluido: boolean;
   pagamento: FormaPagamento | null;
-  centavos: number; // pelo plano = 0
+  centavos: number; // corte do plano = 0: o dinheiro entrou na venda
 };
 
-/** Concluídos e marcados do mês, cabelo e tattoo juntos. */
+/** Concluídos e marcados do mês, cabelo e tattoo, mais os planos vendidos. */
 async function lancamentos(mes: string): Promise<Lancamento[]> {
   const inicio = doMes(mes);
-  const [cabelo, tattoo] = await Promise.all([
+  const [cabelo, tattoo, vendas] = await Promise.all([
     db.agendamento.findMany({
       where: { inicio, status: { in: [...STATUS_ATIVOS, "CONCLUIDO"] } },
       include: { cliente: true, servico: true, profissional: true },
@@ -29,17 +29,23 @@ async function lancamentos(mes: string): Promise<Lancamento[]> {
       where: { inicio },
       include: { profissional: true, pedido: { select: { ideia: true, cliente: true } } },
     }),
+    db.vendaPlano.findMany({ where: { vendidoEm: inicio }, include: { cliente: true, plano: true } }),
   ]);
+  const planos = await cortesDoPlano(cabelo.map((x) => x.clienteId));
+  const doPlano = (id: string) => {
+    const p = planos.get(id);
+    return p ? ` do plano ${p.numero}/${p.total}` : "";
+  };
   return [
     ...cabelo.map((x) => ({
       inicio: x.inicio,
       tipo: "cabelo" as const,
       cliente: x.cliente.nome,
-      oQue: x.servico.nome,
+      oQue: x.servico.nome + doPlano(x.id),
       profissional: x.profissional.nome,
       concluido: x.status === "CONCLUIDO",
       pagamento: x.formaPagamento,
-      centavos: valorPrevisto(x),
+      centavos: planos.has(x.id) ? 0 : (x.valorCentavos ?? 0),
     })),
     ...tattoo.map((x) => ({
       inicio: x.inicio,
@@ -50,6 +56,16 @@ async function lancamentos(mes: string): Promise<Lancamento[]> {
       concluido: x.concluida,
       pagamento: x.formaPagamento,
       centavos: x.valorCentavos ?? 0,
+    })),
+    ...vendas.map((x) => ({
+      inicio: x.vendidoEm,
+      tipo: "plano" as const,
+      cliente: x.cliente.nome,
+      oQue: `Plano ${x.plano.nome}`,
+      profissional: "Planos", // linha própria em "Por pessoa", pra soma fechar com o faturado
+      concluido: true,
+      pagamento: x.formaPagamento,
+      centavos: x.valorCentavos,
     })),
   ].toSorted((a, b) => +a.inicio - +b.inicio);
 }
@@ -101,7 +117,8 @@ export async function financeiro(bruto: string, agora = new Date()) {
     previsto: soma(ls),
     variacao: faturadoAntes ? faturado / faturadoAntes - 1 : null, // 0.12 = +12%
     cortes: cortes.length,
-    tattoos: feitos.length - cortes.length,
+    tattoos: feitos.filter((l) => l.tipo === "tattoo").length,
+    planosVendidos: feitos.filter((l) => l.tipo === "plano").length,
     faltas,
     ticketMedioCabelo: pagos.length ? Math.round(soma(pagos) / pagos.length) : null,
     semanas: semanasDoMes(ls, mes),

@@ -79,7 +79,7 @@ beforeEach(async () => {
   await db.plano.create({ data: { id: "p4", nome: "4 cortes", inclui: "4 cortes", cortes: 4, precoCentavos: 15990 } });
   await db.cliente.createMany({
     data: [
-      { id: "pedro", nome: "Pedro Silveira", whatsapp: "5553991342210", planoId: "p4", aniversarioDia: 26, aniversarioMes: 11 },
+      { id: "pedro", nome: "Pedro Silveira", whatsapp: "5553991342210", aniversarioDia: 26, aniversarioMes: 11 },
       { id: "caio", nome: "Caio Nunes", whatsapp: "5553992715530" },
     ],
   });
@@ -146,6 +146,7 @@ test("agenda do dia: vagas nos buracos, resumo e aniversariantes", async () => {
   await cria({ as: "16:15", status: "PENDENTE" });
   await cria({ as: "17:00", status: "RECUSADO" });
   await db.bloqueio.create({ data: { profissionalId: "guizzy", inicio: as(HOJE, "18:00"), fim: as(HOJE, "19:00") } });
+  certo(await acoes.venderPlano("pedro", "p4", "PIX"));
   const d = await dados.lerAgendaDoDia(HOJE);
   // 14:30 não cabe antes das 15h; o recusado não ocupa.
   expect(horas(d.barbeiros[0].livres)).toEqual(["17:00"]);
@@ -224,6 +225,31 @@ test("concluir e não veio: só depois da hora, plano só pra quem tem, falta co
 const sessaoNova = { profissionalId: "emerson", dia: "2026-11-26", hora: "15:00", duracaoMin: 120, sinalPago: false };
 const pedido = { cliente: { id: "caio" }, ideia: "Flash nº 03", localCorpo: "Antebraço", tamanho: "10 cm", colorida: false, primeiraTattoo: false };
 
+test("plano: a venda entra no faturado e os cortes saem numerados, sem zerar no mês", async () => {
+  await db.plano.create({ data: { id: "p2", nome: "2 cortes", inclui: "2 cortes", cortes: 2, precoCentavos: 8990 } });
+  const venda = certo(await acoes.venderPlano("caio", "p2", "CREDITO"));
+  const [a, b, c] = [await cria({ as: "10:00" }), await cria({ dia: "2026-12-28" }), await cria({ dia: "2027-01-28" })];
+  const plano = async (dia: string) => (await dados.lerAgendaDoDia(dia)).agendamentos[0].plano;
+  expect(await plano("2026-12-28")).toEqual({ plano: "2 cortes", numero: 2, total: 2 }); // antes de concluir já aparece
+  expect(await plano("2027-01-28")).toBeNull(); // acabou o saldo
+  certo(await acoes.concluir(a.id, "PLANO"));
+  certo(await acoes.concluir(a.id, "PLANO")); // repetir não gasta outro
+  expect(await acoes.desfazerVenda(venda.id)).toMatchObject({ ok: false });
+  const nov = await dados.lerFinanceiro("2026-11");
+  expect(nov).toMatchObject({ faturado: 8990, cortes: 1, tattoos: 0, planosVendidos: 1, ticketMedioCabelo: null });
+  expect(nov.porPessoa).toEqual([{ nome: "Planos", centavos: 8990 }, { nome: "Guizzy", centavos: 0 }]);
+  expect(await dados.lerPlanilha("2026-11")).toContain('"Corte do plano 1/2"');
+  vi.setSystemTime(as("2027-01-28", "12:00"));
+  await sessao.abreSessao(usuario.id, true);
+  // Os dois juntos: só sobra um corte.
+  const juntos = await Promise.all([acoes.concluir(b.id, "PLANO"), acoes.concluir(c.id, "PLANO")]);
+  expect(juntos.filter((r) => r.ok)).toHaveLength(1);
+  expect((await dados.lerFicha("caio"))!.vendasPlano).toMatchObject([{ cortes: 2, usados: 2 }]);
+  certo(await acoes.concluir(a.id, "PIX")); // corrigir o pagamento devolve o corte
+  expect((await dados.lerFicha("caio"))!.vendasPlano[0].usados).toBe(1);
+  certo(await acoes.desfazerVenda(certo(await acoes.venderPlano("caio", "p2", "PIX")).id));
+});
+
 test("tattoo: do orçamento ao concluído", async () => {
   const p = await db.pedidoTattoo.create({
     data: { clienteId: "pedro", ideia: "Fine line", localCorpo: "Costela", tamanho: "até 12 cm", colorida: false, primeiraTattoo: true, fotoUrl: "data:image/jpeg;base64,AA" },
@@ -267,13 +293,13 @@ test("clientes: busca, sumidos, última visita e ficha", async () => {
   expect((await dados.lerClientes()).contagens).toEqual({ todos: 2, aniversario: 1, sumidos: 1, falta: 0 });
   await cria({ dia: "2026-11-27" }); // marcou de novo: não está sumido
   expect(await nomes({ filtro: "sumidos" })).toEqual([]);
-  expect(await dados.lerFicha("pedro")).toMatchObject({ visitas: 1, planoUsados: 1, costumaIrCom: "Guizzy" });
+  expect(await dados.lerFicha("pedro")).toMatchObject({ visitas: 1, costumaIrCom: "Guizzy" });
 });
 
 test("salvar cliente: cria, edita e não deixa repetir WhatsApp", async () => {
   const novo = { nome: "João Vitor", whatsapp: "53994560021", aniversario: "29/02" };
   const { id } = certo(await acoes.salvarCliente(null, novo));
-  certo(await acoes.salvarCliente(id, { ...novo, observacao: "Degradê baixo", planoId: "p4", faltas: 0 }));
+  certo(await acoes.salvarCliente(id, { ...novo, observacao: "Degradê baixo", faltas: 0 }));
   expect(await acoes.salvarCliente(id, { ...novo, whatsapp: "53992715530" })).toEqual({ ok: false, erro: "Esse WhatsApp já é de Caio Nunes." });
   expect(await acoes.salvarCliente(null, { ...novo, whatsapp: "53990000000", aniversario: "31/02" })).toMatchObject({ ok: false });
 });
@@ -323,7 +349,9 @@ test("financeiro: só concluído é faturado, plano não soma, compara até o me
   await cria({ dia: "2026-10-20", ...pix, valorCentavos: 10000 });
   await cria({ dia: "2026-10-28", ...pix }); // depois do dia 24: fora da comparação
   await cria({ dia: "2026-11-03", ...pix, valorCentavos: 8000 });
-  await cria({ dia: "2026-11-10", status: "CONCLUIDO", formaPagamento: "PLANO", clienteId: "pedro" });
+  const v = { clienteId: "pedro", planoId: "p4", cortes: 4, valorCentavos: 15990, formaPagamento: "CREDITO" } as const;
+  await db.vendaPlano.create({ data: { ...v, id: "v1", vendidoEm: as("2026-09-01", "10:00") } });
+  await cria({ dia: "2026-11-10", status: "CONCLUIDO", formaPagamento: "PLANO", vendaPlanoId: "v1", clienteId: "pedro" });
   await cria({ dia: "2026-11-11", status: "FALTOU" });
   await cria({ dia: "2026-11-30" });
   const p = await db.pedidoTattoo.create({ data: { clienteId: "caio", ideia: "=1+1", localCorpo: "Mão", tamanho: "5", colorida: true, primeiraTattoo: false } });

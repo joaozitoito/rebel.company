@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import type { FormaPagamento, Origem, StatusAgendamento } from "@/lib/generated/prisma/enums";
 import { diaLocal, emHora, feriadosFechados, ocupacao, somaDias, STATUS_ATIVOS, vagas } from "@/lib/horarios";
 import { aniversariantes } from "./clientes";
+import { concluirPeloPlano, cortesDoPlano, PAGAMENTOS } from "./planos";
 import {
   achaOuCriaCliente, type DadosCliente, encosta, lerConfig, lerDia, lerInicio, lerMes, lerOpcao, mensagemPara, MUDOU,
   periodo, quando, recusaSeBloqueado, Recusa,
@@ -9,10 +10,9 @@ import {
 
 const ATIVOS = { in: [...STATUS_ATIVOS] };
 const NA_AGENDA = { in: ["PENDENTE", "CONFIRMADO", "CONCLUIDO", "FALTOU"] as StatusAgendamento[] };
-export const PAGAMENTOS = ["PIX", "DINHEIRO", "DEBITO", "CREDITO", "PLANO"] as const satisfies FormaPagamento[];
 const ORIGENS = ["WHATSAPP", "LIGOU", "PRESENCIAL"] as const satisfies Origem[];
 
-const COM_TUDO = { cliente: { include: { plano: true } }, servico: true, profissional: true } as const;
+const COM_TUDO = { cliente: true, servico: true, profissional: true } as const;
 
 /** Tudo que a agenda de cabelo precisa saber de um período, e a conta de vagas por barbeiro. */
 async function carrega(de: string, ate: string) {
@@ -73,34 +73,24 @@ export async function agendaDoDia(bruto: string) {
   const dia = lerDia(bruto);
   const [a, daSemana] = await Promise.all([carrega(dia, dia), aniversariantes()]);
   const barbeiros = a.barbeiros.map((b) => ({ ...b, livres: a.vagas(b.id, dia) }));
+  const planos = await cortesDoPlano(a.agendamentos.map((x) => x.clienteId));
   const contam = a.agendamentos.filter((x) => x.status !== "FALTOU");
   return {
     dia,
     config: a.config,
     feriado: a.feriados.length > 0,
     barbeiros,
-    agendamentos: a.agendamentos,
+    agendamentos: a.agendamentos.map((x) => ({ ...x, plano: planos.get(x.id) ?? null })), // "corte do plano 1/3"
     bloqueios: a.bloqueios,
     resumo: {
       marcados: contam.length,
       pendentes: contam.filter((x) => x.status === "PENDENTE").length,
       livres: barbeiros.reduce((n, b) => n + b.livres.length, 0),
-      previstoCentavos: contam.reduce((n, x) => n + valorPrevisto(x), 0),
+      previstoCentavos: contam.reduce((n, x) => n + (planos.has(x.id) ? 0 : (x.valorCentavos ?? 0)), 0),
     },
     aniversariantes: daSemana,
   };
 }
-
-// shortcut: quem tem plano conta R$ 0 no previsto, mesmo num serviço fora do plano; se fizer diferença, ligar serviço a plano.
-export const valorPrevisto = (x: {
-  status: StatusAgendamento;
-  formaPagamento: FormaPagamento | null;
-  valorCentavos: number | null;
-  cliente: { planoId: string | null };
-}) => {
-  const peloPlano = x.status === "CONCLUIDO" ? x.formaPagamento === "PLANO" : x.cliente.planoId !== null;
-  return peloPlano ? 0 : (x.valorCentavos ?? 0);
-};
 
 /** As semanas inteiras (seg a dom) que cobrem o mês "YYYY-MM". */
 export async function agendaDoMes(bruto: string) {
@@ -230,12 +220,12 @@ export async function remarcar(id: string, dia: string, hhmm: string) {
 
 /** Só o que foi concluído conta como faturado. Concluir de novo corrige a forma de pagamento. */
 export async function concluir(id: string, pagamento: FormaPagamento) {
-  const formaPagamento = lerOpcao(pagamento, PAGAMENTOS, "Como pagou");
-  const a = await db.agendamento.findUnique({ where: { id: String(id) }, include: { cliente: true } });
+  const formaPagamento = lerOpcao(pagamento, [...PAGAMENTOS, "PLANO"], "Como pagou");
+  const a = await db.agendamento.findUnique({ where: { id: String(id) } });
   if (!a) throw new Recusa(MUDOU);
   if (a.inicio > new Date()) throw new Recusa("Esse horário ainda não começou.");
-  if (formaPagamento === "PLANO" && !a.cliente.planoId) throw new Recusa("Esse cliente não tem plano.");
-  await muda(id, ["CONFIRMADO", "CONCLUIDO"], { status: "CONCLUIDO", formaPagamento });
+  if (formaPagamento === "PLANO") return concluirPeloPlano(a.id, a.clienteId);
+  await muda(id, ["CONFIRMADO", "CONCLUIDO"], { status: "CONCLUIDO", formaPagamento, vendaPlanoId: null });
 }
 
 export async function naoVeio(id: string) {

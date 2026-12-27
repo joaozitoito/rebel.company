@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { diaLocal, emHora, somaDias, STATUS_ATIVOS } from "@/lib/horarios";
 import { type DadosCliente, lerCliente, lerInteiro, lerTexto, Recusa } from "./comum";
+import { cortesDoPlano } from "./planos";
 
 export const FILTROS = ["todos", "aniversario", "sumidos", "falta"] as const;
 export type Filtro = (typeof FILTROS)[number];
@@ -63,7 +64,6 @@ export async function listarClientes(p: { busca?: string; filtro?: Filtro; pagin
       orderBy: [{ nome: "asc" }, { id: "asc" }],
       take: pagina * POR_PAGINA, // "ver mais" aumenta a lista
       include: {
-        plano: true,
         _count: { select: CONCLUIDOS },
         agendamentos: {
           where: { status: "CONCLUIDO" },
@@ -95,11 +95,13 @@ export async function listarClientes(p: { busca?: string; filtro?: Filtro; pagin
 }
 
 export async function fichaDoCliente(id: string) {
-  const mes = diaLocal(new Date()).slice(0, 7);
   const cliente = await db.cliente.findUnique({
     where: { id: String(id) },
     include: {
-      plano: true,
+      vendasPlano: {
+        include: { plano: true, _count: { select: { agendamentos: true } } },
+        orderBy: { vendidoEm: "asc" },
+      },
       _count: { select: CONCLUIDOS },
       agendamentos: {
         where: { status: "CONCLUIDO" },
@@ -118,10 +120,8 @@ export async function fichaDoCliente(id: string) {
     },
   });
   if (!cliente) return null;
-  const [usados, porBarbeiro] = await Promise.all([
-    db.agendamento.count({
-      where: { clienteId: cliente.id, formaPagamento: "PLANO", status: "CONCLUIDO", inicio: doMes(mes) },
-    }),
+  const [planos, porBarbeiro] = await Promise.all([
+    cortesDoPlano([cliente.id]),
     db.agendamento.groupBy({
       by: ["profissionalId"],
       where: { clienteId: cliente.id, status: "CONCLUIDO" },
@@ -131,14 +131,15 @@ export async function fichaDoCliente(id: string) {
     }),
   ]);
   const costume = porBarbeiro[0] && (await db.profissional.findUnique({ where: { id: porBarbeiro[0].profissionalId } }));
-  const { _count, agendamentos, ...resto } = cliente;
+  const { _count, agendamentos, vendasPlano, ...resto } = cliente;
   const tattoos = cliente.pedidosTattoo.flatMap((x) => x.sessoes).filter((x) => x.concluida).length;
   return {
     ...resto,
     visitas: _count.agendamentos + tattoos,
-    ultimasVisitas: agendamentos,
+    ultimasVisitas: agendamentos.map((x) => ({ ...x, plano: planos.get(x.id) ?? null })),
     costumaIrCom: costume?.nome ?? null,
-    planoUsados: usados,
+    // "4 cortes · 2 usados"; o que está valendo é o primeiro com saldo
+    vendasPlano: vendasPlano.map(({ _count: c, ...v }) => ({ ...v, usados: c.agendamentos })),
   };
 }
 
@@ -164,16 +165,13 @@ export async function aniversariantes(agora = new Date()) {
     .toSorted((a, b) => a.dia.localeCompare(b.dia));
 }
 
-export type EdicaoCliente = DadosCliente & { observacao?: string; planoId?: string | null; faltas?: number };
+export type EdicaoCliente = DadosCliente & { observacao?: string; faltas?: number };
 
 /** Sem id cria; com id edita. */
 export async function salvarCliente(id: string | null, c: EdicaoCliente) {
-  const planoId = c.planoId ? String(c.planoId) : null;
-  if (planoId && !(await db.plano.findUnique({ where: { id: planoId } }))) throw new Recusa("Esse plano não existe mais.");
   const dados = {
     ...lerCliente(c),
     observacao: lerTexto(c.observacao, 0, 500, "Observação") || null,
-    planoId,
     ...(c.faltas !== undefined && { faltas: lerInteiro(c.faltas, 0, 99, "Faltas") }),
   };
   const dono = await db.cliente.findUnique({ where: { whatsapp: dados.whatsapp } });

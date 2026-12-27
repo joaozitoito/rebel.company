@@ -3,7 +3,7 @@ import type { FormaPagamento, StatusPedidoTattoo } from "@/lib/generated/prisma/
 import { reais } from "@/lib/formato";
 import { diaLocal, somaDias } from "@/lib/horarios";
 import { LOCAIS } from "@/lib/orcamento";
-import { PAGAMENTOS } from "./agenda";
+import { PAGAMENTOS } from "./planos";
 import {
   achaOuCriaCliente, type DadosCliente, encosta, lerCentavos, lerConfig, lerDia, lerInicio, lerInteiro, lerOpcao,
   lerTexto, mensagemPara, MUDOU, periodo, quando, recusaSeBloqueado, Recusa,
@@ -183,7 +183,7 @@ export async function sinalPago(id: string) {
 
 /** Valor cheio da sessão, com o sinal junto. Concluir de novo corrige valor e pagamento. */
 export async function concluirSessao(id: string, valorCentavos: number, pagamento: FormaPagamento) {
-  const formaPagamento = lerOpcao(pagamento, PAGAMENTOS.filter((x) => x !== "PLANO"), "Como pagou");
+  const formaPagamento = lerOpcao(pagamento, PAGAMENTOS, "Como pagou");
   const { count } = await db.sessaoTattoo.updateMany({
     where: { id: String(id), inicio: { lte: new Date() } },
     data: { concluida: true, sinalPago: true, valorCentavos: lerCentavos(valorCentavos), formaPagamento },

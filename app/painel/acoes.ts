@@ -7,6 +7,7 @@ import * as agenda from "@/lib/painel/agenda";
 import * as casa from "@/lib/painel/casa";
 import * as clientes from "@/lib/painel/clientes";
 import { Recusa } from "@/lib/painel/comum";
+import * as planos from "@/lib/painel/planos";
 import * as painelTattoo from "@/lib/painel/tattoo";
 import { abreSessao, autentica, exigeUsuario, fechaSessao } from "@/lib/sessao";
 
@@ -58,6 +59,8 @@ export const cancelarSessao = acao(painelTattoo.cancelarSessao);
 
 export const buscarClientes = acao(clientes.listarClientes, { le: true });
 export const salvarCliente = acao(clientes.salvarCliente);
+export const venderPlano = acao(planos.venderPlano);
+export const desfazerVenda = acao(planos.desfazerVenda);
 
 export const salvarCasa = acao(casa.salvarCasa);
 export const quemPega = acao(casa.quemPega, { le: true });
