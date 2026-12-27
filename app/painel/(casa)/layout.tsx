@@ -16,7 +16,7 @@ export default function CasaLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Painel" className="flex flex-col gap-1">
           <p className="px-3.5 pt-3.5 pb-1 text-[10px] font-semibold tracking-[0.02em] text-[#d9ccb2]/70 uppercase">Agenda</p>
           <ComContas itens={AGENDA} />
-          <p className="px-3.5 pt-1.5 text-[11px] text-[#d9ccb2]/75">● número vermelho = pedidos esperando aprovação</p>
+          <p className="px-3.5 pt-1.5 text-[11px] text-[#d9ccb2]/75"><span className="text-ambar">●</span> número amarelo = pedidos esperando aprovação</p>
           <p className="px-3.5 pt-3.5 pb-1 text-[10px] font-semibold tracking-[0.02em] text-[#d9ccb2]/70 uppercase">Casa</p>
           <Navegacao itens={CASA} />
         </nav>

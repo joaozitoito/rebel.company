@@ -280,7 +280,7 @@ function VerSessao(p: { x: Sessao; agora: Date; hoje: string; abrir: (x: AbertaT
     <Janela titulo={pedido.cliente.nome} sub={`${quando} · com ${x.profissional.nome}`} fechar={p.fechar}>
       <div className={s.janelaCorpo}>
         <div className="flex flex-wrap gap-1.5">
-          <span className={s.etiqueta} data-tom={x.concluida ? "tinta" : x.sinalPago ? "fita" : undefined}>
+          <span className={s.etiqueta} data-tom={x.concluida ? "feito" : x.sinalPago ? "ok" : "espera"}>
             {x.concluida ? "concluída" : x.sinalPago ? "sinal pago" : "esperando sinal"}
           </span>
           {pedido.sessoesTotal > 1 && (
@@ -293,13 +293,13 @@ function VerSessao(p: { x: Sessao; agora: Date; hoje: string; abrir: (x: AbertaT
           <div><dt>Tattoo</dt><dd className="wrap-anywhere">{pedido.ideia}</dd></div>
           <div><dt>Detalhes</dt><dd>{etiquetas(pedido).join(" · ")}</dd></div>
           <div><dt>Valor</dt><dd>{x.valorCentavos === null ? "a combinar" : reais(x.valorCentavos)}</dd></div>
-          <div><dt>Sinal</dt><dd>{x.sinalPago ? "pago" : "ainda não caiu"}</dd></div>
-          <div><dt>Forma de pagamento</dt><dd>{x.formaPagamento ? PAGOU[x.formaPagamento] : "a definir quando concluir"}</dd></div>
+          <div><dt>Sinal</dt><dd className={x.sinalPago ? "text-verde" : "text-ambar-escuro"}>{x.sinalPago ? "pago" : "ainda não caiu"}</dd></div>
+          <div><dt>Forma de pagamento</dt><dd className={x.formaPagamento ? "text-verde" : ""}>{x.formaPagamento ? PAGOU[x.formaPagamento] : "a definir quando concluir"}</dd></div>
           <div><dt>WhatsApp</dt><dd>{mostraWhatsapp(pedido.cliente.whatsapp)}</dd></div>
         </dl>
         <Imagens pedido={pedido} />
         {!x.sinalPago && !x.concluida && (
-          <button type="button" className={s.primario} disabled={rodando} onClick={() => rodar(() => sinalPago(x.id))}>
+          <button type="button" className={s.positivo} disabled={rodando} onClick={() => rodar(() => sinalPago(x.id))}>
             O sinal foi pago
           </button>
         )}
@@ -314,7 +314,7 @@ function VerSessao(p: { x: Sessao; agora: Date; hoje: string; abrir: (x: AbertaT
             <h3>{x.concluida ? "Concluída. Mudar valor ou pagamento?" : "Terminou? Marque como concluída"}</h3>
             <Valor rotulo="Valor cheio, com o sinal junto (R$)" valor={valor} mudar={setValor} obrigatorio />
             <Opcoes rotulo="Como pagou" opcoes={FORMAS} valor={pagamento} escolher={setPagamento} />
-            <button className={s.primario} disabled={rodando}>
+            <button className={s.positivo} disabled={rodando}>
               {x.concluida ? "Salvar" : "Concluir sessão"}
             </button>
           </form>

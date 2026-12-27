@@ -22,17 +22,18 @@ const irPara = (dia: string) => `/painel/cabelo?dia=${dia}`;
 const oQue = (a: Agendado) => (a.plano ? `${a.servico.nome} · plano ${a.plano.numero}/${a.plano.total}` : a.servico.nome);
 
 function etiqueta(a: Agendado) {
-  if (a.status === "PENDENTE") return { texto: "pra aprovar" };
-  if (a.status === "FALTOU") return { texto: "não veio", tom: "cinza" };
-  if (a.status === "CONCLUIDO") return { texto: "concluído", tom: "cinza" };
-  return ORIGEM[a.origem] ? { texto: ORIGEM[a.origem], tom: "tinta" } : null;
+  if (a.status === "PENDENTE") return { texto: "pra aprovar", tom: "espera" };
+  if (a.status === "FALTOU") return { texto: "não veio" };
+  if (a.status === "CONCLUIDO") return { texto: "concluído ✓", tom: "feito" };
+  return ORIGEM[a.origem] ? { texto: ORIGEM[a.origem], tom: "cinza" } : null;
 }
 
-/** Cor do cartão: pedido tracejado em vermelho, marcado pela casa em papel mais escuro. */
+/** Barra da esquerda = status. Só o que ainda espera resposta fica tracejado. */
 function cartao(a: Agendado) {
-  if (a.status === "PENDENTE") return "border-[1.5px] border-dashed border-vermelho bg-papel-claro [border-left-style:solid]";
-  if (a.status === "FALTOU" || a.status === "CONCLUIDO") return "border border-cinza bg-papel-claro text-cinza";
-  return a.origem === "SITE" ? "border border-tinta bg-papel-claro" : "border border-tinta-suave bg-fita";
+  if (a.status === "PENDENTE") return "border-[1.5px] border-dashed border-ambar-escuro bg-papel-claro [border-left-style:solid]! border-l-ambar!";
+  if (a.status === "FALTOU") return "border border-cinza bg-papel-claro text-cinza border-l-vermelho!";
+  if (a.status === "CONCLUIDO") return "border border-cinza bg-papel-claro text-cinza border-l-verde!";
+  return "border border-tinta bg-papel-claro border-l-verde!";
 }
 
 export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; hoje: string }) {
@@ -81,7 +82,7 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
         </div>
 
         {n > 0 && (
-          <Link href="/painel/pedidos" className="flex justify-between bg-vermelho px-3 py-2.5 text-sm font-semibold text-papel xl:hidden">
+          <Link href="/painel/pedidos" className={`${s.aviso} xl:hidden`}>
             <span>{n === 1 ? "1 pedido pra aprovar" : `${n} pedidos pra aprovar`}</span>
             <span>ver →</span>
           </Link>
@@ -113,7 +114,7 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
       <aside className={s.lateral}>
         <h2 className="flex items-center gap-2 font-placa text-[22px] leading-none font-black tracking-[0.02em] uppercase">
           Esperando aprovação
-          {n > 0 && <span className="rounded-full bg-vermelho px-[7px] py-1 font-sans text-xs text-papel">{n}</span>}
+          {n > 0 && <span className="rounded-full bg-ambar px-[7px] py-1 font-sans text-xs text-tinta">{n}</span>}
         </h2>
         <p className="text-xs text-tinta-suave">
           Pedidos do site seguram o horário até alguém aprovar ou recusar. A confirmação abre pronta no WhatsApp.
@@ -122,9 +123,9 @@ export default function Agenda(p: Dia & { pendentes: Pendente[]; agora: Date; ho
         <h2 className="pt-2 font-placa text-[22px] leading-none font-black tracking-[0.02em] uppercase">Resumo do dia</h2>
         <dl className={s.numeros}>
           <div><dt>horários marcados</dt><dd>{resumo.marcados}</dd></div>
-          <div><dt>pendentes</dt><dd>{resumo.pendentes}</dd></div>
+          <div><dt>pendentes</dt><dd className={resumo.pendentes ? "!text-ambar-escuro" : ""}>{resumo.pendentes}</dd></div>
           <div><dt>livres</dt><dd>{resumo.livres}</dd></div>
-          <div><dt>faturamento previsto</dt><dd>{reais(resumo.previstoCentavos)}</dd></div>
+          <div><dt>faturamento previsto</dt><dd className="!text-verde">{reais(resumo.previstoCentavos)}</dd></div>
         </dl>
         <h2 className="font-placa text-lg leading-none font-black tracking-[0.02em] uppercase">Aniversariantes da semana</h2>
         <ul className="-mt-3 flex flex-col gap-1.5 text-[13px] text-tinta-suave">
@@ -161,7 +162,7 @@ function Semana({ dia, hoje, domingo }: { dia: string; hoje: string; domingo: bo
           href={irPara(d)}
           aria-label={`${semanaLonga(d)}, ${ddmm(d)}`}
           aria-current={d === dia ? "date" : undefined}
-          className={`flex min-w-0 flex-1 flex-col items-center border py-2 text-xs text-tinta-suave aria-[current=date]:bg-tinta aria-[current=date]:text-papel ${d === hoje ? "border-vermelho outline outline-vermelho" : "border-tinta"} bg-papel-claro`}
+          className={`flex min-w-0 flex-1 flex-col items-center border py-2 text-xs text-tinta-suave aria-[current=date]:bg-tinta aria-[current=date]:text-papel ${d === hoje ? "border-tinta outline outline-tinta" : "border-tinta"} bg-papel-claro`}
         >
           {semana(d)}
           <b className="font-placa text-xl leading-none font-black">{numeroDia(d)}</b>
@@ -280,7 +281,7 @@ function Grade(p: {
         </div>
       </div>
       <ul className="mt-5 flex flex-wrap gap-x-[18px] gap-y-1 text-xs text-tinta-suave">
-        {[["bg-tinta", "confirmado"], ["bg-vermelho", "pra aprovar (pedido do site)"], ["bg-tinta-suave", "marcado pela casa"], ["bg-cinza", "bloqueado, folga ou já passou"]].map(([cor, texto]) => (
+        {[["bg-verde", "confirmado ou concluído"], ["bg-ambar", "pra aprovar (pedido do site)"], ["bg-vermelho", "não veio"], ["bg-cinza", "bloqueado ou folga"]].map(([cor, texto]) => (
           <li key={cor} className="flex items-center gap-1.5">
             <i className={`size-3 ${cor}`} /> {texto}
           </li>

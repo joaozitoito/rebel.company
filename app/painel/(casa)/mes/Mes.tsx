@@ -16,7 +16,8 @@ type Dia = DoMes["dias"][number];
 const irPara = (dia: string) => `/painel/cabelo?dia=${dia}`;
 const sessao = (d: Dia, id: string) => `/painel/tattoo?dia=${d.dia}&sessao=${id}`;
 const livresTexto = (n: number) => (n === 1 ? "1 livre" : `${n} livres`);
-const COR = { bastante: "bg-linha", poucos: "bg-tinta-suave", lotado: "bg-vermelho", fechado: "" };
+// O tamanho muda junto com a cor, pra quem não distingue verde de vermelho.
+const COR = { bastante: "w-[25%] bg-verde", poucos: "w-[50%] bg-ambar", lotado: "w-[75%] bg-vermelho", fechado: "" };
 
 export default function Mes(p: DoMes & { faturado: number; previsto: number; agora: Date; hoje: string }) {
   const { mes, dias, hoje } = p;
@@ -58,8 +59,8 @@ export default function Mes(p: DoMes & { faturado: number; previsto: number; ago
         <dl className={s.numeros}>
           <div><dt>atendimentos de cabelo</dt><dd>{r.atendimentos}</dd></div>
           <div><dt>tatuagens</dt><dd>{r.tattoos}</dd></div>
-          <div><dt>pendentes pra aprovar</dt><dd className={r.pendentes ? "!text-vermelho" : ""}>{r.pendentes}</dd></div>
-          <div><dt>{hoje.startsWith(mes) ? "faturamento até hoje" : "faturamento"}</dt><dd>{reais(p.faturado)}</dd></div>
+          <div><dt>pendentes pra aprovar</dt><dd className={r.pendentes ? "!text-ambar-escuro" : ""}>{r.pendentes}</dd></div>
+          <div><dt>{hoje.startsWith(mes) ? "faturamento até hoje" : "faturamento"}</dt><dd className="!text-verde">{reais(p.faturado)}</dd></div>
           <div><dt>previsto no mês</dt><dd>{reais(p.previsto)}</dd></div>
         </dl>
         <h2 className={`${s.placa} text-xl`}>Ocupação</h2>
@@ -94,7 +95,7 @@ export default function Mes(p: DoMes & { faturado: number; previsto: number; ago
 function Olho({ d, hoje }: { d: Dia; hoje: string }) {
   if (d.feriado) return <dd>{d.feriado.nome}{d.feriado.abre === null && ": abre?"}</dd>;
   const livres = d.barbeiros.reduce((n, b) => n + b.livres, 0);
-  return livres ? <dd>só {livresTexto(livres)}</dd> : <dd className="!text-vermelho">{d.dia === hoje ? "sem vaga" : "lotado"}</dd>;
+  return livres ? <dd className="!text-ambar-escuro">só {livresTexto(livres)}</dd> : <dd className="!text-vermelho">{d.dia === hoje ? "sem vaga" : "lotado"}</dd>;
 }
 
 /** Celular: calendário pequeno; o dia tocado abre logo abaixo. */
@@ -117,21 +118,21 @@ function Celular(p: { dias: Dia[]; mes: string; hoje: string; escolhido: string;
                 aria-pressed={aqui}
                 aria-label={`${semanaLonga(d.dia)}, ${ddmm(d.dia)}${passou ? "" : `, ${n === "bastante" || n === "poucos" ? `${n} horários livres` : n}`}${aprovar ? ", tem pedido" : ""}`}
                 onClick={() => p.escolher(d.dia)}
-                className={`relative flex h-[54px] flex-col items-center gap-2.5 border border-[#1111111f] pt-[7px] aria-pressed:bg-tinta aria-pressed:text-papel ${n === "fechado" ? "bg-papel-escuro" : ""} ${d.dia === p.hoje && !aqui ? "text-vermelho" : ""}`}
+                className={`relative flex h-[54px] flex-col items-center gap-2.5 border border-[#1111111f] pt-[7px] aria-pressed:bg-tinta aria-pressed:text-papel ${n === "fechado" ? "bg-papel-escuro" : ""} ${d.dia === p.hoje && !aqui ? "outline-2 -outline-offset-2 outline-tinta" : ""}`}
               >
                 <span className={`${s.placa} text-[17px] ${aqui ? "" : passou ? "opacity-30" : d.dia.startsWith(p.mes) ? "" : "opacity-60"}`}>{numeroDia(d.dia)}</span>
-                {!passou && n !== "fechado" && <span className={`h-1 w-[70%] ${aqui && n !== "lotado" ? "bg-papel" : COR[n]}`} />}
-                {aprovar && <span className="absolute top-1 right-1 size-2 rounded-full bg-vermelho" />}
+                {!passou && n !== "fechado" && <span className={`h-1 ${COR[n]} ${aqui && n === "bastante" ? "bg-verde-claro!" : ""}`} />}
+                {aprovar && <span className="absolute top-1 right-1 size-2 rounded-full bg-ambar" />}
               </button>
             );
           })}
         </div>
       </div>
       <ul className="mt-4 flex flex-col gap-1.5 text-[13px] text-tinta-suave [&>li]:flex [&>li]:items-center [&>li]:gap-2">
-        <li><i className="h-1 w-[22px] bg-linha" /> bastante horário livre</li>
-        <li><i className="h-1 w-[22px] bg-tinta-suave" /> poucos horários livres</li>
-        <li><i className="h-1 w-[22px] bg-vermelho" /> lotado</li>
-        <li><i className="size-2 rounded-full bg-vermelho" /> tem pedido esperando aprovação</li>
+        <li><i className="h-1 w-[10px] bg-verde" /> bastante horário livre</li>
+        <li><i className="h-1 w-5 bg-ambar" /> poucos horários livres</li>
+        <li><i className="h-1 w-[30px] bg-vermelho" /> lotado</li>
+        <li><i className="size-2 rounded-full bg-ambar" /> tem pedido esperando aprovação</li>
       </ul>
     </div>
   );
@@ -143,7 +144,7 @@ function Detalhes({ d, hoje, tatuadores }: { d: Dia; hoje: string; tatuadores: {
     <section className="flex flex-col gap-4 lg:hidden" aria-live="polite">
       <h2 className={`${s.placa} pt-1.5 text-2xl`}>
         {semanaLonga(d.dia)}, {numeroDia(d.dia)}
-        {d.dia === hoje && <span className="ml-2 font-sans text-[13px] font-bold tracking-normal text-vermelho normal-case">hoje</span>}
+        {d.dia === hoje && <span className="ml-2 font-sans text-[13px] font-bold tracking-normal text-tinta-suave normal-case">hoje</span>}
       </h2>
       <dl className="flex flex-col gap-2.5 border border-tinta bg-papel-claro px-3.5 py-3 text-sm text-tinta-suave [&_dd]:font-semibold [&_dd]:text-tinta [&>div]:flex [&>div]:justify-between [&>div]:gap-4">
         {d.feriado && <div><dt>Feriado</dt><dd>{d.feriado.nome}</dd></div>}
@@ -164,7 +165,7 @@ function Detalhes({ d, hoje, tatuadores }: { d: Dia; hoje: string; tatuadores: {
         </div>
       </dl>
       {!passou && d.pendentes > 0 && (
-        <Link href="/painel/pedidos" className="flex justify-between bg-vermelho px-3.5 py-3 text-sm font-semibold text-papel">
+        <Link href="/painel/pedidos" className={s.aviso}>
           <span>{d.pendentes === 1 ? "1 pedido esperando aprovação" : `${d.pendentes} pedidos esperando aprovação`}</span>
           <span>ver →</span>
         </Link>
@@ -190,9 +191,12 @@ function Computador({ dias, mes, hoje }: { dias: Dia[]; mes: string; hoje: strin
         </div>
       </div>
       <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-tinta-suave">
-        <span className="flex items-center gap-1.5"><i className="h-1 w-7 bg-tinta" /> quanto do dia já está ocupado</span>
+        <span>a barra mostra quanto do dia já está ocupado:</span>
+        <span className="flex items-center gap-1.5"><i className="h-1 w-3 bg-verde" /> bastante vaga</span>
+        <span className="flex items-center gap-1.5"><i className="h-1 w-5 bg-ambar" /> poucas</span>
+        <span className="flex items-center gap-1.5"><i className="h-1 w-7 bg-vermelho" /> lotado</span>
         <span className={s.etiqueta} data-tom="tinta">Tattoo · 14h</span>
-        <span className={s.etiqueta}>2 pra aprovar</span>
+        <span className={s.etiqueta} data-tom="espera">2 pra aprovar</span>
         <span className="text-cinza">toque num dia pra abrir a agenda dele</span>
       </p>
     </div>
@@ -205,7 +209,7 @@ function Casa({ d, hoje, fora }: { d: Dia; hoje: string; fora: boolean }) {
   const passou = d.dia < hoje;
   return (
     <div
-      className={`relative min-h-[132px] min-w-0 border p-[7px] text-xs has-[>a:focus-visible]:outline-2 hover:outline-2 hover:-outline-offset-2 hover:outline-tinta ${ehHoje ? "border-2 border-vermelho bg-papel" : `border-[#1111112e] ${fechado ? "bg-papel-escuro" : ""}`}`}
+      className={`relative min-h-[132px] min-w-0 border p-[7px] text-xs has-[>a:focus-visible]:outline-2 hover:outline-2 hover:-outline-offset-2 hover:outline-tinta ${ehHoje ? "border-2 border-tinta bg-papel" : `border-[#1111112e] ${fechado ? "bg-papel-escuro" : ""}`}`}
     >
       <Link
         href={irPara(d.dia)}
@@ -213,10 +217,10 @@ function Casa({ d, hoje, fora }: { d: Dia; hoje: string; fora: boolean }) {
         aria-describedby={`dia-${d.dia}`}
         className="absolute inset-0"
       />
-      <span className={`${s.placa} text-xl ${ehHoje ? "text-vermelho" : fora ? "opacity-35" : ""}`}>{numeroDia(d.dia)}</span>
-      {ehHoje && <b className="ml-2 text-[11px] text-vermelho">hoje</b>}
+      <span className={`${s.placa} text-xl ${ehHoje ? "" : fora ? "opacity-35" : ""}`}>{numeroDia(d.dia)}</span>
+      {ehHoje && <b className="ml-2 text-[11px]">hoje</b>}
       <div id={`dia-${d.dia}`} className="mt-2 flex flex-col items-start gap-1">
-        {d.feriado && <p><b className="block text-vermelho">Feriado</b><span className="text-tinta-suave">{d.feriado.nome}</span></p>}
+        {d.feriado && <p><b className="block">Feriado</b><span className="text-tinta-suave">{d.feriado.nome}</span></p>}
         {fechado && !d.feriado && !(passou && d.atendimentos) && <span className="text-cinza">fechado</span>}
         {passou && d.atendimentos > 0 && <span className="text-cinza">{atendimentos(d.atendimentos)}</span>}
         {!passou && !fechado && d.barbeiros.map((b) => <Barra key={b.id} b={b} hoje={ehHoje} />)}
@@ -225,7 +229,7 @@ function Casa({ d, hoje, fora }: { d: Dia; hoje: string; fora: boolean }) {
             Tattoo · {horaCurta(t.inicio)}
           </Link>
         ))}
-        {!passou && d.pendentes > 0 && <span className={s.etiqueta}>{d.pendentes} pra aprovar</span>}
+        {!passou && d.pendentes > 0 && <span className={s.etiqueta} data-tom="espera">{d.pendentes} pra aprovar</span>}
       </div>
     </div>
   );
@@ -233,15 +237,15 @@ function Casa({ d, hoje, fora }: { d: Dia; hoje: string; fora: boolean }) {
 
 function Barra({ b, hoje }: { b: Dia["barbeiros"][number]; hoje: boolean }) {
   if (b.ocupacao === null) return <span className="text-cinza">{b.nome}: folga</span>;
-  const lotado = b.livres === 0;
+  const n = nivel({ barbeiros: [b] });
   return (
     <span className="w-full">
       <span className="flex justify-between gap-1">
         <b className="truncate font-semibold">{b.nome}</b>
-        <span className={`shrink-0 ${lotado ? "font-bold text-vermelho" : "text-tinta-suave"}`}>{!lotado ? livresTexto(b.livres) : hoje ? "sem vaga" : "lotado"}</span>
+        <span className={`shrink-0 ${{ lotado: "font-bold text-vermelho", poucos: "font-bold text-ambar-escuro", bastante: "text-verde", fechado: "" }[n]}`}>{b.livres ? livresTexto(b.livres) : hoje ? "sem vaga" : "lotado"}</span>
       </span>
       <span className="block h-1 bg-[#1111111a]">
-        <span className={`block h-full ${lotado ? "bg-vermelho" : "bg-tinta"}`} style={{ width: `${b.ocupacao * 100}%` }} />
+        <span className={`block h-full ${COR[n]}`} style={{ width: `${b.ocupacao * 100}%` }} />
       </span>
     </span>
   );

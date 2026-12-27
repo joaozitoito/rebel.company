@@ -15,7 +15,7 @@ export default function Navegacao({ itens, contas, abas }: { itens: Item[]; cont
       <>
         <span>{abas ? i.aba : i.rotulo}</span>
         {!!n && (
-          <span className="rounded-full bg-vermelho px-[7px] py-px text-[11px] font-bold text-papel in-[[aria-current=page]]:lg:bg-tinta">
+          <span className="rounded-full bg-ambar px-[7px] py-px text-[11px] font-bold text-tinta">
             {n}
             <span className="sr-only"> esperando</span>
           </span>

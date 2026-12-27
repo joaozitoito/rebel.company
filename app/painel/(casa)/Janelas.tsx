@@ -227,7 +227,7 @@ export function CampoCliente({ quem, mudar }: { quem: Quem; mudar: (q: Quem) => 
                 <b>{c.nome}</b> {mostraWhatsapp(c.whatsapp)} · {visitas(c.visitas)}
               </button>
             ))}
-            <button type="button" className="text-sm font-semibold text-vermelho" onClick={() => mudar({ ...quem, cliente: "novo" })}>
+            <button type="button" className="text-sm font-semibold text-verde" onClick={() => mudar({ ...quem, cliente: "novo" })}>
               + Cadastrar “{nome}” como cliente novo
             </button>
           </div>
@@ -416,6 +416,7 @@ function Recusar({ a, hoje, fechar }: { a: Agendado; hoje: string; fechar: () =>
 }
 
 export const PAGOU = { PIX: "Pix", DINHEIRO: "Dinheiro", DEBITO: "Débito", CREDITO: "Crédito", PLANO: "Plano" } as const;
+const TOM: Record<string, string> = { PENDENTE: "espera", CONFIRMADO: "ok", CONCLUIDO: "feito" };
 const STATUS: Record<string, string> = {
   PENDENTE: "pra aprovar",
   CONFIRMADO: "confirmado",
@@ -449,7 +450,7 @@ function Detalhe(p: {
     >
       <div className={s.janelaCorpo}>
         <div className="flex flex-wrap gap-1.5">
-          <span className={s.etiqueta} data-tom={pendente || a.status === "FALTOU" ? undefined : "tinta"}>
+          <span className={s.etiqueta} data-tom={TOM[a.status]}>
             {STATUS[a.status]}
           </span>
           {a.plano && (
@@ -458,7 +459,7 @@ function Detalhe(p: {
             </span>
           )}
           {p.aniversario && (
-            <span className={s.etiqueta}>
+            <span className={s.etiqueta} data-tom="fita">
               aniversário {semana(p.aniversario)} {ddmm(p.aniversario)}
             </span>
           )}
@@ -473,7 +474,7 @@ function Detalhe(p: {
           </div>
           <div>
             <dt>Forma de pagamento</dt>
-            <dd>{a.formaPagamento ? PAGOU[a.formaPagamento] : a.plano ? "corte do plano" : "a definir quando concluir"}</dd>
+            <dd className={a.formaPagamento ? "text-verde" : ""}>{a.formaPagamento ? PAGOU[a.formaPagamento] : a.plano ? "corte do plano" : "a definir quando concluir"}</dd>
           </div>
           <div>
             <dt>WhatsApp</dt>
@@ -491,14 +492,14 @@ function Detalhe(p: {
           <div className={s.terminou}>
             <h3>{feito ? "Concluído. Mudar o pagamento?" : "Terminou? Marque como concluído"}</h3>
             <Opcoes rotulo="Como pagou" opcoes={formas} valor={pagamento} escolher={setPagamento} />
-            <button type="button" className={s.primario} disabled={rodando} onClick={() => rodar(() => concluir(a.id, pagamento))}>
+            <button type="button" className={s.positivo} disabled={rodando} onClick={() => rodar(() => concluir(a.id, pagamento))}>
               {feito ? "Salvar pagamento" : `Concluir · ${pagamento === "PLANO" ? "corte do plano" : valor}`}
             </button>
           </div>
         )}
         {pendente && (
           <div className={s.dupla}>
-            <button type="button" className={s.primario} disabled={rodando} onClick={() => rodar(() => aprovar(a.id), (d) => d.whatsapp)}>
+            <button type="button" className={s.positivo} disabled={rodando} onClick={() => rodar(() => aprovar(a.id), (d) => d.whatsapp)}>
               Aprovar
             </button>
             <button type="button" className={`${s.secundario} ${s.perigo}`} onClick={() => p.abrir({ tipo: "recusar", a })}>

@@ -2,6 +2,8 @@
 const botao =
   "flex min-h-[49px] w-full items-center justify-center border-[1.5px] px-3.5 py-3 text-center text-[13px] font-semibold disabled:opacity-60";
 export const primario = `${botao} border-vermelho bg-vermelho text-papel shadow-[2px_2px_0_#111]`;
+/** Botão que confirma algo bom: aprovar, sinal pago, concluir. */
+export const positivo = `${botao} border-verde bg-verde text-papel shadow-[2px_2px_0_#111]`;
 export const secundario = `${botao} border-tinta bg-papel-claro`;
 export const perigo =
   "text-vermelho";
@@ -18,7 +20,7 @@ export const check =
 export const erro =
   "border-l-4 border-vermelho bg-papel-escuro px-3 py-2 text-sm font-medium";
 export const etiqueta =
-  "bg-vermelho px-1.5 py-0.5 text-[11px] font-semibold text-papel data-[tom=cinza]:bg-cinza data-[tom=fita]:bg-fita data-[tom=fita]:text-tinta data-[tom=tinta]:bg-tinta";
+  "bg-vermelho px-1.5 py-0.5 text-[11px] font-semibold text-papel data-[tom=cinza]:bg-cinza data-[tom=fita]:bg-fita data-[tom=fita]:text-tinta data-[tom=tinta]:bg-tinta data-[tom=ok]:bg-verde data-[tom=feito]:bg-verde-claro data-[tom=feito]:text-verde data-[tom=espera]:bg-ambar data-[tom=espera]:text-tinta";
 export const conteudo =
   "flex flex-col gap-4 p-4 lg:px-8 lg:pt-0";
 export const nota =
@@ -43,6 +45,8 @@ export const lateral =
   "hidden flex-col gap-[22px] border-l border-tinta bg-papel-escuro px-6 py-7 xl:-mt-[106px] xl:flex";
 export const numeros =
   "-mt-3 text-[13px] text-tinta-suave [&_dd]:text-[15px] [&_dd]:font-bold [&_dd]:text-tinta [&>div]:flex [&>div]:justify-between [&>div]:border-t [&>div]:border-tinta [&>div]:pt-2 [&>div]:pb-4";
+export const aviso =
+  "flex justify-between bg-ambar px-3.5 py-3 text-sm font-semibold text-tinta";
 export const flutuante =
   "fixed right-4 bottom-[88px] z-10 rounded-full bg-vermelho px-[22px] py-4 font-placa text-lg leading-none font-black tracking-[0.04em] text-papel shadow-[0_6px_16px_#330d0d59] lg:hidden";
 export const ficha =

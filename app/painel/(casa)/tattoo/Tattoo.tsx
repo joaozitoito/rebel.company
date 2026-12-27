@@ -89,7 +89,7 @@ export default function Tattoo(p: Props) {
 function Numero({ n, alerta, children }: { n: number; alerta?: boolean; children: string }) {
   return (
     <p className="text-[13px] text-tinta-suave">
-      <b className={`${s.placa} mr-1.5 text-2xl ${alerta && n ? "text-vermelho" : "text-tinta"}`}>{n}</b>
+      <b className={`${s.placa} mr-1.5 text-2xl ${alerta && n ? "text-ambar-escuro" : "text-tinta"}`}>{n}</b>
       {children}
     </p>
   );
@@ -105,10 +105,10 @@ function Dia(p: { d: Semana["dias"][number]; bloqueios: Semana["bloqueios"]; hoj
   const da = !feriado && d.dia >= hoje && !bloqueios.some(diaTodo);
   return (
     <section className={`flex min-w-0 flex-col gap-1.5 lg:min-h-[220px] lg:gap-2.5 lg:px-2.5 lg:pt-3 lg:pb-3.5 ${ehHoje ? "lg:bg-papel" : ""}`}>
-      <h3 className={`text-[13px] font-bold ${ehHoje ? "text-vermelho" : "text-tinta-suave"}`}>
+      <h3 className={`text-[13px] font-bold ${ehHoje ? "text-tinta" : "text-tinta-suave"}`}>
         <span className="capitalize lg:hidden">{semana(d.dia)} {numeroDia(d.dia)}</span>
         <span className="font-medium max-lg:hidden">
-          <b className={`${s.placa} mr-1.5 text-2xl ${ehHoje ? "" : "text-tinta"}`}>{numeroDia(d.dia)}</b>
+          <b className={`${s.placa} mr-1.5 text-2xl text-tinta`}>{numeroDia(d.dia)}</b>
           {semana(d.dia)}
         </span>
         {ehHoje && " · hoje"}
@@ -134,10 +134,10 @@ function Dia(p: { d: Semana["dias"][number]; bloqueios: Semana["bloqueios"]; hoj
 function Cartao({ x, ver }: { x: Sessao; ver: () => void }) {
   const { pedido } = x;
   const borda = x.concluida
-    ? "border border-cinza text-cinza"
+    ? "border border-cinza text-cinza border-l-verde!"
     : x.sinalPago
-      ? "border border-tinta"
-      : "border-[1.5px] border-dashed border-vermelho [border-left-style:solid]!";
+      ? "border border-tinta border-l-verde!"
+      : "border-[1.5px] border-dashed border-ambar-escuro [border-left-style:solid]! border-l-ambar!";
   const extra = pedido.sessoesTotal > 1 ? `sessão ${x.numero} de ${pedido.sessoesTotal}` : pedido.primeiraTattoo ? "1ª tattoo" : null;
   return (
     <button className={`${borda} flex w-full items-center gap-3 !border-l-5 bg-papel-claro p-3 text-left lg:flex-col lg:items-start lg:gap-1 lg:py-2.5 lg:pr-2.5`} onClick={ver}>
@@ -146,8 +146,8 @@ function Cartao({ x, ver }: { x: Sessao; ver: () => void }) {
         <b className="line-clamp-2 max-w-full text-[15px] font-semibold wrap-anywhere lg:text-sm">{pedido.ideia}</b>
         <span>{pedido.cliente.nome}</span>
         {extra && <span className="text-xs">{extra}</span>}
-        <span className={s.etiqueta} data-tom={x.concluida ? "cinza" : x.sinalPago ? "fita" : undefined}>
-          {x.concluida ? "concluída" : x.sinalPago ? "sinal pago ✓" : "esperando sinal"}
+        <span className={s.etiqueta} data-tom={x.concluida ? "feito" : x.sinalPago ? "ok" : "espera"}>
+          {x.concluida ? "concluída ✓" : x.sinalPago ? "sinal pago ✓" : "esperando sinal"}
         </span>
       </span>
     </button>
@@ -160,7 +160,7 @@ const AJUDA: Record<Etapa, string> = {
   ESPERANDO_SINAL: "Sessão combinada, falta o sinal cair.",
   MARCADO: "Sinal pago e sessão na agenda. Some daqui na semana seguinte à última sessão.",
 };
-const QUADRADO: Record<Etapa, string> = { NOVO: "bg-vermelho", EM_CONVERSA: "bg-tinta", ESPERANDO_SINAL: "bg-vermelho", MARCADO: "bg-tinta-suave" };
+const QUADRADO: Record<Etapa, string> = { NOVO: "bg-ambar", EM_CONVERSA: "bg-tinta", ESPERANDO_SINAL: "bg-ambar", MARCADO: "bg-verde" };
 
 function Quadro({ quadro, agora, hoje, abrir }: { quadro: Coluna[]; agora: Date; hoje: string; abrir: (x: AbertaTattoo) => void }) {
   const [etapa, setEtapa] = useState<Etapa>("NOVO");
@@ -183,7 +183,7 @@ function Quadro({ quadro, agora, hoje, abrir }: { quadro: Coluna[]; agora: Date;
       </div>
       <div className="flex flex-wrap gap-1.5 lg:hidden" role="group" aria-label="Etapa">
         {quadro.map((c) => (
-          <button key={c.status} aria-pressed={c.status === etapa} onClick={() => setEtapa(c.status)} className="min-h-11 rounded-2xl border border-tinta px-2.5 text-[13px] font-semibold aria-pressed:border-vermelho aria-pressed:bg-vermelho aria-pressed:text-papel">
+          <button key={c.status} aria-pressed={c.status === etapa} onClick={() => setEtapa(c.status)} className="min-h-11 rounded-2xl border border-tinta px-2.5 text-[13px] font-semibold aria-pressed:bg-tinta aria-pressed:text-papel">
             {ETAPAS[c.status]} <span className="font-normal opacity-75">{c.pedidos.length}</span>
           </button>
         ))}
@@ -200,7 +200,7 @@ function Quadro({ quadro, agora, hoje, abrir }: { quadro: Coluna[]; agora: Date;
             }}
             onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setSobre(null)}
             onDrop={(e) => solta(e, c.status)}
-            className={`flex min-w-0 flex-col gap-4 lg:min-h-32 lg:gap-2.5 lg:bg-papel-escuro lg:px-3 lg:pt-3 lg:pb-3.5 ${c.status === etapa ? "" : "max-lg:hidden"} ${sobre === c.status ? "outline-2 outline-vermelho" : ""}`}
+            className={`flex min-w-0 flex-col gap-4 lg:min-h-32 lg:gap-2.5 lg:bg-papel-escuro lg:px-3 lg:pt-3 lg:pb-3.5 ${c.status === etapa ? "" : "max-lg:hidden"} ${sobre === c.status ? "outline-2 outline-verde" : ""}`}
           >
             <h3 className={`flex items-center gap-2 pb-1 max-lg:hidden ${s.placa} text-lg`}>
               <i className={`size-2.5 shrink-0 ${QUADRADO[c.status]}`} />
@@ -228,7 +228,7 @@ function Pedido({ x, agora, hoje, abrir }: { x: Orcamento; agora: Date; hoje: st
         e.dataTransfer.setData("text/plain", x.id);
         e.dataTransfer.effectAllowed = "move";
       }}
-      className={`flex flex-col gap-2 border border-tinta bg-papel-claro px-3.5 py-3 text-sm text-tinta-suave lg:cursor-grab lg:gap-1.5 lg:p-3 lg:text-[13px] ${x.status === "NOVO" ? "lg:shadow-[3px_3px_0_#a8291f]" : ""}`}
+      className={`flex flex-col gap-2 border border-tinta bg-papel-claro px-3.5 py-3 text-sm text-tinta-suave lg:cursor-grab lg:gap-1.5 lg:p-3 lg:text-[13px] ${x.status === "NOVO" ? "lg:shadow-[3px_3px_0_var(--color-ambar)]" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <b className="text-base font-semibold text-tinta lg:text-sm">{x.cliente.nome}</b>
@@ -249,7 +249,7 @@ function Pedido({ x, agora, hoje, abrir }: { x: Orcamento; agora: Date; hoje: st
       </div>
       <div className="flex flex-col items-start text-xs font-semibold max-lg:hidden">
         {x.status !== "MARCADO" && (
-          <a className="py-1 text-vermelho underline" href={x.whatsapp} target="_blank" rel="noreferrer" draggable={false}>
+          <a className="py-1 text-verde underline" href={x.whatsapp} target="_blank" rel="noreferrer" draggable={false}>
             {x.status === "ESPERANDO_SINAL" ? "cobrar sinal no WhatsApp →" : "abrir no WhatsApp →"}
           </a>
         )}
