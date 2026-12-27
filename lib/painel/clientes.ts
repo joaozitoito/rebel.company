@@ -125,6 +125,7 @@ export async function fichaDoCliente(id: string) {
           ideia: true,
           status: true,
           sessoes: { orderBy: { inicio: "desc" }, include: { profissional: true } },
+          desmarcadas: { include: { profissional: true } },
         },
       },
     },
@@ -143,6 +144,7 @@ export async function fichaDoCliente(id: string) {
   const costume = porBarbeiro[0] && (await db.profissional.findUnique({ where: { id: porBarbeiro[0].profissionalId } }));
   const { _count, agendamentos, vendasPlano, ...resto } = cliente;
   const tattoos = cliente.pedidosTattoo.flatMap((p) => p.sessoes.map((x) => ({ ...x, ideia: p.ideia })));
+  const desmarcadas = cliente.pedidosTattoo.flatMap((p) => p.desmarcadas.map((x) => ({ ...x, ideia: p.ideia })));
   const historico = [
     ...agendamentos.map((x) => ({
       id: x.id,
@@ -161,6 +163,16 @@ export async function fichaDoCliente(id: string) {
       oQue: x.ideia,
       com: x.profissional.nome,
       status: x.concluida ? "CONCLUIDO" : x.sinalPago ? "CONFIRMADO" : "ESPERANDO_SINAL",
+      valorCentavos: x.valorCentavos,
+      plano: null,
+    })),
+    ...desmarcadas.map((x) => ({
+      id: x.id,
+      tattoo: true,
+      inicio: x.inicio,
+      oQue: x.ideia,
+      com: x.profissional.nome,
+      status: x.sinalPago ? "CANCELADO_COM_SINAL" : "CANCELADO",
       valorCentavos: x.valorCentavos,
       plano: null,
     })),

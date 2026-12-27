@@ -48,16 +48,17 @@ enum StatusPedidoTattoo {
 }
 
 model Profissional {
-  id           String         @id @default(cuid())
-  nome         String         @unique
+  id           String             @id @default(cuid())
+  nome         String             @unique
   funcao       Funcao
   whatsapp     String?
   instagram    String?
   diasTrabalho Int[] // 0 = domingo … 6 = sábado
-  ativo        Boolean        @default(true)
+  ativo        Boolean            @default(true)
   agendamentos Agendamento[]
   bloqueios    Bloqueio[]
   sessoes      SessaoTattoo[]
+  desmarcadas  SessaoDesmarcada[]
 }
 
 model Servico {
@@ -167,6 +168,7 @@ model PedidoTattoo {
   criadoEm       DateTime           @default(now())
   sessoesTotal   Int                @default(1) // "sessão 3 de 4"
   sessoes        SessaoTattoo[]
+  desmarcadas    SessaoDesmarcada[]
   imagens        ImagemTattoo[]
 }
 
@@ -202,6 +204,21 @@ model SessaoTattoo {
   concluida      Boolean         @default(false)
 
   @@index([inicio])
+}
+
+// Só pro histórico do cliente. Fica fora de SessaoTattoo pra nunca ocupar horário nem entrar no faturamento.
+model SessaoDesmarcada {
+  id             String       @id // o mesmo da sessão
+  pedidoId       String
+  pedido         PedidoTattoo @relation(fields: [pedidoId], references: [id])
+  profissionalId String
+  profissional   Profissional @relation(fields: [profissionalId], references: [id])
+  inicio         DateTime     @db.Timestamptz(3)
+  sinalPago      Boolean
+  valorCentavos  Int?
+  desmarcadaEm   DateTime     @default(now())
+
+  @@index([pedidoId])
 }
 
 // Linha única (id = 1).

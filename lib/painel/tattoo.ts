@@ -208,10 +208,12 @@ export async function concluirSessao(id: string, valorCentavos: number, pagament
   if (!count) throw new Recusa("Essa sessão ainda não começou.");
 }
 
-/** Sessão desmarcada sai da agenda; sem outra sessão, o orçamento volta pra conversa. */
+/** Sessão desmarcada sai da agenda e fica no histórico do cliente; sem outra sessão, o orçamento volta pra conversa. */
 export async function cancelarSessao(id: string) {
   const s = await abertaOuRecusa(id);
+  const { pedidoId, profissionalId, inicio, sinalPago, valorCentavos } = s;
   await db.$transaction([
+    db.sessaoDesmarcada.create({ data: { id: s.id, pedidoId, profissionalId, inicio, sinalPago, valorCentavos } }),
     db.sessaoTattoo.delete({ where: { id: s.id } }),
     db.pedidoTattoo.updateMany({ where: { id: s.pedidoId, sessoes: { none: {} } }, data: { status: "EM_CONVERSA" } }),
   ]);

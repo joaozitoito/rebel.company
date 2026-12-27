@@ -424,6 +424,7 @@ export const STATUS: Record<string, string> = {
   CONCLUIDO: "concluído",
   FALTOU: "não veio",
   CANCELADO: "cancelado",
+  CANCELADO_COM_SINAL: "cancelado · sinal pago",
   RECUSADO: "recusado",
   ESPERANDO_SINAL: "esperando sinal",
 };

@@ -308,9 +308,17 @@ test("tattoo: do orçamento ao concluído", async () => {
 });
 
 test("cancelar a única sessão devolve o orçamento pra conversa", async () => {
-  const s = certo(await acoes.marcarSessao({ ...sessaoNova, pedido, sinalPago: true }));
+  const s = certo(await acoes.marcarSessao({ ...sessaoNova, pedido, sinalPago: true, valorCentavos: 30000 }));
   certo(await acoes.cancelarSessao(s.id));
   expect((await db.pedidoTattoo.findFirstOrThrow()).status).toBe("EM_CONVERSA");
+  // Continua no histórico, mas libera o horário e some da agenda e do dinheiro.
+  expect((await dados.lerFicha("caio"))!).toMatchObject({ visitas: 0, historico: [{ id: s.id, tattoo: true, status: "CANCELADO_COM_SINAL" }] });
+  expect((await dados.lerSemanaDeTattoo("2026-11-26")).dias[3].sessoes).toEqual([]);
+  expect((await dados.lerFinanceiro("2026-11")).previsto).toBe(0);
+  expect(await acoes.cancelarSessao(s.id)).toMatchObject({ ok: false });
+  const nova = certo(await acoes.marcarSessao({ ...sessaoNova, pedido }));
+  certo(await acoes.cancelarSessao(nova.id));
+  expect((await dados.lerFicha("caio"))!.historico.map((x) => x.status).toSorted()).toEqual(["CANCELADO", "CANCELADO_COM_SINAL"]);
 });
 
 test("clientes: busca, sumidos, última visita e ficha", async () => {
